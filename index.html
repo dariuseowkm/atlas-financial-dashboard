@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Financial Advisory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════
+       HEADER (fixed)
+  ══════════════════════════════════════════ -->
+  <header id="app-header">
+
+    <!-- Logo -->
+    <a class="logo" href="#" aria-label="Atlas Financial Advisory">
+      <div class="logo-circle"><span>A</span></div>
+      <div class="logo-text">
+        <span class="logo-name">Atlas</span>
+        <span class="logo-sub">Financial Advisory</span>
+      </div>
+    </a>
+
+    <!-- Client info -->
+    <div class="header-center">
+      <div class="client-badge">
+        <span class="client-label">Client</span>
+        <span class="client-name" id="header-client-name">—</span>
+      </div>
+    </div>
+
+    <!-- Date & theme toggle -->
+    <div class="header-right">
+      <span class="header-date" id="header-date"></span>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme"></button>
+    </div>
+
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       NAVIGATION TABS (fixed, below header)
+  ══════════════════════════════════════════ -->
+  <nav id="app-nav" role="tablist" aria-label="Main navigation">
+    <button class="nav-tab" data-tab="dashboard" role="tab" aria-selected="false">
+      <span class="tab-icon">◈</span> Dashboard
+    </button>
+    <button class="nav-tab" data-tab="income" role="tab" aria-selected="false">
+      <span class="tab-icon">↑</span> Income
+    </button>
+    <button class="nav-tab" data-tab="expenses" role="tab" aria-selected="false">
+      <span class="tab-icon">↓</span> Expenses
+    </button>
+    <button class="nav-tab" data-tab="assets" role="tab" aria-selected="false">
+      <span class="tab-icon">⬡</span> Assets &amp; Liabilities
+    </button>
+    <button class="nav-tab" data-tab="cpf" role="tab" aria-selected="false">
+      <span class="tab-icon">◷</span> CPF Projections
+    </button>
+    <button class="nav-tab" data-tab="settings" role="tab" aria-selected="false">
+      <span class="tab-icon">⚙</span> Settings
+    </button>
+  </nav>
+
+  <!-- ══════════════════════════════════════════
+       CONTENT — injected here by app.js
+  ══════════════════════════════════════════ -->
+  <div id="content"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

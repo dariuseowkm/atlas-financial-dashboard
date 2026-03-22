@@ -1,0 +1,880 @@
+<!-- ═══════════════════════════════════════════════════════════
+     Atlas Financial Advisory — Expenses Page
+     pages/expenses.html
+     Loaded into #content when the Expenses tab is active.
+═══════════════════════════════════════════════════════════ -->
+
+<!-- Summary Bar -->
+<div class="exp-summary-bar">
+  <div class="exp-summary-item">
+    <span class="exp-summary-label">Average Monthly Expenses</span>
+    <span class="exp-summary-value" id="exp-total-monthly">$0</span>
+  </div>
+  <div class="exp-summary-divider"></div>
+  <div class="exp-summary-item">
+    <span class="exp-summary-label">Total Annual Expenses</span>
+    <span class="exp-summary-value" id="exp-total-annual">$0</span>
+  </div>
+  <div class="exp-summary-divider"></div>
+  <div class="exp-summary-item">
+    <span class="exp-summary-label">Largest Category</span>
+    <span class="exp-summary-value" id="exp-largest-cat">—</span>
+  </div>
+</div>
+
+<!-- Bar Chart -->
+<div class="exp-chart-card card exp-bar-card" id="exp-charts-row" style="display:none;">
+  <div class="card-section-label">Spending by Category</div>
+  <div class="exp-chart-wrap" id="exp-chart-wrap"></div>
+  <!-- Tooltip -->
+  <div class="exp-tooltip" id="exp-tooltip"></div>
+</div>
+
+<!-- Insights Strip -->
+<div class="exp-insights-strip" id="exp-insights-strip" style="display:none;">
+  <div class="exp-insight-card" id="ins-largest">
+    <div class="exp-insight-label">Largest Category</div>
+    <div class="exp-insight-body" id="ins-largest-body">—</div>
+  </div>
+  <div class="exp-insight-card" id="ins-loan">
+    <div class="exp-insight-label">Loan Burden</div>
+    <div class="exp-insight-body" id="ins-loan-body">—</div>
+  </div>
+  <div class="exp-insight-card" id="ins-protection">
+    <div class="exp-insight-label">Protection Coverage</div>
+    <div class="exp-insight-body" id="ins-protection-body">—</div>
+  </div>
+  <div class="exp-insight-card" id="ins-savings">
+    <div class="exp-insight-label">Savings Rate</div>
+    <div class="exp-insight-body" id="ins-savings-body">—</div>
+  </div>
+</div>
+
+<!-- ─── SECTION 2: FINANCIAL RATIOS ───────────────────────────── -->
+<div class="card exp-ratios-card" id="exp-ratios-section">
+  <div class="card-section-label">Financial Ratios</div>
+  <div class="exp-ratios-grid">
+
+    <!-- TDSR Card -->
+    <div class="exp-ratio-card" id="ratio-tdsr" tabindex="0">
+      <div class="exp-ratio-top-border" id="tdsr-border"></div>
+      <div class="exp-ratio-name">Total Debt Servicing Ratio</div>
+      <div class="exp-ratio-value" id="tdsr-value">—</div>
+      <div class="exp-ratio-badge-wrap">
+        <span class="exp-ratio-badge" id="tdsr-badge">—</span>
+      </div>
+      <div class="exp-ratio-target" id="tdsr-target">Ideal: 30% and below</div>
+      <div class="exp-ratio-explain">Percentage of gross monthly income going towards debt repayments</div>
+      <!-- Tooltip -->
+      <div class="exp-ratio-tooltip" id="tdsr-tooltip" role="tooltip">
+        <div class="ert-row"><span class="ert-label">Total Annual Loan Repayments</span><span class="ert-val" id="tdsr-tt-annual">—</span></div>
+        <div class="ert-row"><span class="ert-label">Average Monthly Repayments</span><span class="ert-val" id="tdsr-tt-monthly">—</span></div>
+        <div class="ert-row"><span class="ert-label">Gross Monthly Income</span><span class="ert-val" id="tdsr-tt-income">—</span></div>
+        <div class="ert-divider"></div>
+        <div class="ert-row ert-final"><span class="ert-label">TDSR</span><span class="ert-val" id="tdsr-tt-result">—</span></div>
+      </div>
+    </div>
+
+    <!-- LTA Card -->
+    <div class="exp-ratio-card" id="ratio-lta" tabindex="0">
+      <div class="exp-ratio-top-border" id="lta-border"></div>
+      <div class="exp-ratio-name">Long Term Accumulation Ratio</div>
+      <div class="exp-ratio-value" id="lta-value">—</div>
+      <div class="exp-ratio-badge-wrap">
+        <span class="exp-ratio-badge" id="lta-badge">—</span>
+      </div>
+      <div class="exp-ratio-target" id="lta-target">Ideal: at least 20% of gross income</div>
+      <div class="exp-ratio-explain">Portion of gross income being set aside for long term wealth building</div>
+      <!-- Tooltip -->
+      <div class="exp-ratio-tooltip" id="lta-tooltip" role="tooltip">
+        <div class="ert-row"><span class="ert-label">Annual Long Term Accumulation</span><span class="ert-val" id="lta-tt-lta">—</span></div>
+        <div class="ert-row"><span class="ert-label">Annual Gross Income</span><span class="ert-val" id="lta-tt-income">—</span></div>
+        <div class="ert-divider"></div>
+        <div class="ert-row ert-final"><span class="ert-label">LTA Ratio</span><span class="ert-val" id="lta-tt-result">—</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Page Header -->
+<div class="exp-page-header">
+  <h1 class="exp-page-title">Expenses</h1>
+  <p class="exp-page-sub">Track monthly and annual spending across all categories</p>
+</div>
+
+<!-- Main Expenses Card -->
+<div class="card exp-card">
+  <div class="card-section-label">Expense Breakdown</div>
+
+  <!-- Table wrapper for horizontal scroll on mobile -->
+  <div class="exp-table-wrap">
+    <table class="exp-table" id="exp-table">
+      <thead>
+        <tr class="exp-thead-row" id="exp-thead-row">
+          <th class="exp-th exp-th-details">Details</th>
+          <th class="exp-th exp-th-cat">Category</th>
+          <th class="exp-th exp-th-num">Monthly</th>
+          <th class="exp-th exp-th-num">Quarterly</th>
+          <th class="exp-th exp-th-num">Half-Yearly</th>
+          <th class="exp-th exp-th-num">Annual</th>
+          <th class="exp-th exp-th-ann">Annualised</th>
+          <th class="exp-th exp-th-action"></th>
+        </tr>
+      </thead>
+      <tbody id="exp-tbody">
+        <!-- Pre-filled rows injected by JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Grand Total — fixed outside the scroll area -->
+  <div class="exp-total-bar">
+    <table class="exp-table exp-total-table">
+      <tbody>
+        <tr class="exp-total-row">
+          <td colspan="2" class="exp-td-total-label">Grand Total</td>
+          <td class="exp-td-total-num" id="exp-foot-monthly">$0</td>
+          <td class="exp-td-total-num" id="exp-foot-quarterly">$0</td>
+          <td class="exp-td-total-num" id="exp-foot-halfyearly">$0</td>
+          <td class="exp-td-total-num" id="exp-foot-annual">$0</td>
+          <td class="exp-td-total-ann" id="exp-foot-annualised">$0</td>
+          <td style="width:36px;"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add Row Button -->
+  <div class="exp-add-row-wrap">
+    <button class="exp-add-btn" id="exp-add-btn" type="button">+ Add Expense</button>
+  </div>
+</div>
+
+<!-- ─── CLEAR ALL ──────────────────────────────────────────────── -->
+<div class="page-clear-bar">
+  <button class="page-clear-btn" id="btn-clear-expenses" type="button">Clear All Inputs</button>
+</div>
+
+<style>
+/* ── Summary Bar ──────────────────────────────────── */
+.exp-summary-bar {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 20px 36px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+}
+.exp-summary-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+}
+.exp-summary-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(232,230,224,0.60);
+}
+.exp-summary-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--gold);
+  line-height: 1.1;
+}
+.exp-summary-divider {
+  width: 1px;
+  height: 44px;
+  background: rgba(201,168,76,0.25);
+  flex-shrink: 0;
+  margin: 0 8px;
+}
+
+
+/* ── Bar Chart Card ───────────────────────────────── */
+.exp-bar-card {
+  margin-bottom: 20px;
+}
+
+/* ── Insights Strip ───────────────────────────────── */
+.exp-insights-strip {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.exp-insight-card {
+  flex: 1;
+  min-width: 200px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  transition: border-left-color 0.3s ease;
+}
+.exp-insight-card.ins-green  { border-left-color: #16a34a; }
+.exp-insight-card.ins-amber  { border-left-color: #d97706; }
+.exp-insight-card.ins-red    { border-left-color: #dc2626; }
+.exp-insight-card.ins-blue   { border-left-color: #1d4ed8; }
+.exp-insight-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.exp-insight-body {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+.exp-insight-body strong {
+  font-weight: 700;
+}
+.ins-warn {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+  color: #d97706;
+}
+
+/* ── Bar Chart Card ───────────────────────────────── */
+.exp-chart-card {
+  margin-bottom: 0;
+  padding: 28px 32px 24px;
+}
+.exp-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* Each bar row */
+.exp-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+.exp-bar-label {
+  width: 170px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.exp-bar-track {
+  flex: 1;
+  height: 26px;
+  background: var(--bg-page);
+  border-radius: 4px;
+  overflow: visible;
+  position: relative;
+}
+.exp-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+  cursor: pointer;
+  position: relative;
+}
+.exp-bar-amount {
+  width: 90px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.exp-bar-pct {
+  width: 44px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Bar fill colours */
+.exp-bar-fill.personal  { background: linear-gradient(90deg, #7c3aed, #9f67fa); }
+.exp-bar-fill.transport { background: linear-gradient(90deg, #1d4ed8, #3b7cf5); }
+.exp-bar-fill.family    { background: linear-gradient(90deg, #be185d, #e84393); }
+.exp-bar-fill.travel    { background: linear-gradient(90deg, #15803d, #22c55e); }
+.exp-bar-fill.gifts     { background: linear-gradient(90deg, #c2410c, #f97316); }
+.exp-bar-fill.misc      { background: linear-gradient(90deg, #4b5563, #9ca3af); }
+.exp-bar-fill.taxes     { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+.exp-bar-fill.insurance { background: linear-gradient(90deg, #0f766e, #14b8a6); }
+.exp-bar-fill.lta       { background: linear-gradient(90deg, #a8883a, #c9a84c); }
+.exp-bar-fill.loan      { background: linear-gradient(90deg, #78350f, #d97706); }
+
+/* Tooltip */
+.exp-tooltip {
+  position: fixed;
+  z-index: 9999;
+  background: var(--navy);
+  border: 1px solid rgba(201,168,76,0.35);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  min-width: 200px;
+  max-width: 280px;
+  box-shadow: var(--shadow-lg);
+}
+.exp-tooltip.visible {
+  opacity: 1;
+}
+.exp-tooltip-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(201,168,76,0.20);
+}
+.exp-tooltip-total {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.exp-tooltip-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(232,230,224,0.75);
+  padding: 2px 0;
+  gap: 12px;
+}
+.exp-tooltip-item-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.exp-tooltip-item-val {
+  font-weight: 600;
+  color: rgba(232,230,224,0.95);
+  white-space: nowrap;
+}
+
+/* ── Page Header ──────────────────────────────────── */
+.exp-page-header {
+  margin-bottom: 24px;
+}
+.exp-page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+.exp-page-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── Main Card ────────────────────────────────────── */
+.exp-card {
+  margin-bottom: 28px;
+  padding: 32px 36px;
+}
+
+/* ── Table Wrapper ────────────────────────────────── */
+.exp-table-wrap {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -4px;
+  max-height: 460px;
+}
+
+/* ── Grand Total Bar (outside scroll) ────────────── */
+.exp-total-bar {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -4px;
+  border-top: 2px solid rgba(201,168,76,0.30);
+}
+.exp-total-table {
+  min-width: 820px;
+}
+
+/* ── Table ────────────────────────────────────────── */
+.exp-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+  font-size: 14px;
+}
+
+/* Sticky header row — sticks to top of its scroll container */
+.exp-thead-row {
+  background: var(--navy);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.exp-th {
+  padding: 11px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.exp-th-num,
+.exp-th-ann {
+  text-align: right;
+}
+.exp-th-details { min-width: 160px; }
+.exp-th-cat     { min-width: 200px; }
+.exp-th-num     { min-width: 100px; }
+.exp-th-ann     { min-width: 120px; }
+.exp-th-action  { width: 36px; }
+
+/* Body rows */
+.exp-tr {
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+}
+.exp-tr:nth-child(even) {
+  background: rgba(201,168,76,0.04);
+}
+.exp-tr:hover {
+  background: rgba(201,168,76,0.07);
+}
+.exp-td {
+  padding: 8px 12px;
+  vertical-align: middle;
+}
+
+/* Inputs inside table */
+.exp-input-text {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text-primary);
+  transition: border-color var(--transition), background var(--transition);
+}
+.exp-input-text:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: var(--bg-page);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+}
+
+.exp-select {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 5px 28px 5px 7px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--text-primary);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23c9a84c'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  transition: border-color var(--transition), background var(--transition);
+}
+.exp-select:focus {
+  outline: none;
+  border-color: var(--gold);
+  background-color: var(--bg-page);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+}
+
+.exp-input-num {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text-primary);
+  text-align: right;
+  transition: border-color var(--transition), background var(--transition);
+}
+.exp-input-num:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: var(--bg-page);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+}
+
+/* Annualised (read-only) */
+.exp-ann-cell {
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 14px;
+  white-space: nowrap;
+  padding-right: 14px;
+  background: rgba(201,168,76,0.06);
+}
+
+/* Remove button */
+.exp-remove-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 15px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition), background var(--transition);
+  line-height: 1;
+}
+.exp-remove-btn:hover {
+  color: #c0392b;
+  background: rgba(192,57,43,0.08);
+}
+.exp-remove-btn.exp-remove-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Footer / Total row */
+.exp-total-row {
+  background: var(--navy);
+}
+.exp-td-total-label {
+  padding: 11px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.exp-td-total-num {
+  padding: 11px 12px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(232,230,224,0.80);
+  white-space: nowrap;
+}
+.exp-td-total-ann {
+  padding: 11px 14px;
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+/* Add button */
+.exp-add-row-wrap {
+  margin-top: 18px;
+}
+.exp-add-btn {
+  background: none;
+  border: 1px dashed var(--gold);
+  border-radius: var(--radius-sm);
+  color: var(--gold);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 20px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: background var(--transition), color var(--transition);
+}
+.exp-add-btn:hover {
+  background: rgba(201,168,76,0.10);
+}
+
+/* ── Category-coloured select ─────────────────────── */
+.exp-select-cat {
+  border-left-width: 3px !important;
+  border-left-style: solid !important;
+  padding-left: 9px;
+}
+.exp-cat-personal  { border-left-color: #7c3aed !important; }
+.exp-cat-transport { border-left-color: #1d4ed8 !important; }
+.exp-cat-family    { border-left-color: #be185d !important; }
+.exp-cat-travel    { border-left-color: #15803d !important; }
+.exp-cat-gifts     { border-left-color: #c2410c !important; }
+.exp-cat-misc      { border-left-color: #6b7280 !important; }
+.exp-cat-taxes     { border-left-color: #b91c1c !important; }
+.exp-cat-insurance { border-left-color: #0f766e !important; }
+.exp-cat-lta       { border-left-color: #c9a84c !important; }
+.exp-cat-loan      { border-left-color: #92400e !important; }
+
+/* ── Category Badges ──────────────────────────────── */
+.exp-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.exp-badge-personal     { background: rgba(139,92,246,0.15);  color: #7c3aed; }
+.exp-badge-transport    { background: rgba(59,130,246,0.15);  color: #1d4ed8; }
+.exp-badge-family       { background: rgba(236,72,153,0.15);  color: #be185d; }
+.exp-badge-travel       { background: rgba(34,197,94,0.15);   color: #15803d; }
+.exp-badge-gifts        { background: rgba(249,115,22,0.15);  color: #c2410c; }
+.exp-badge-misc         { background: rgba(107,114,128,0.15); color: #4b5563; }
+.exp-badge-taxes        { background: rgba(239,68,68,0.15);   color: #b91c1c; }
+.exp-badge-insurance    { background: rgba(20,184,166,0.15);  color: #0f766e; }
+.exp-badge-lta          { background: rgba(201,168,76,0.18);  color: #a8883a; }
+.exp-badge-loan         { background: rgba(120,53,15,0.15);   color: #92400e; }
+
+[data-theme="dark"] .exp-badge-personal  { background: rgba(139,92,246,0.25);  color: #a78bfa; }
+[data-theme="dark"] .exp-badge-transport { background: rgba(59,130,246,0.25);  color: #60a5fa; }
+[data-theme="dark"] .exp-badge-family    { background: rgba(236,72,153,0.25);  color: #f472b6; }
+[data-theme="dark"] .exp-badge-travel    { background: rgba(34,197,94,0.25);   color: #4ade80; }
+[data-theme="dark"] .exp-badge-gifts     { background: rgba(249,115,22,0.25);  color: #fb923c; }
+[data-theme="dark"] .exp-badge-misc      { background: rgba(107,114,128,0.25); color: #9ca3af; }
+[data-theme="dark"] .exp-badge-taxes     { background: rgba(239,68,68,0.25);   color: #f87171; }
+[data-theme="dark"] .exp-badge-insurance { background: rgba(20,184,166,0.25);  color: #2dd4bf; }
+[data-theme="dark"] .exp-badge-lta       { background: rgba(201,168,76,0.28);  color: #dfc070; }
+[data-theme="dark"] .exp-badge-loan      { background: rgba(120,53,15,0.30);   color: #fbbf24; }
+
+/* ── Responsive ───────────────────────────────────── */
+@media (max-width: 768px) {
+  .exp-summary-bar { padding: 16px 20px; }
+  .exp-summary-value { font-size: 20px; }
+  .exp-card { padding: 20px 16px; }
+  .exp-page-title { font-size: 28px; }
+  .exp-bar-label { width: 110px; font-size: 11px; }
+  .exp-bar-amount { width: 70px; font-size: 12px; }
+  .exp-insight-card { min-width: 140px; }
+}
+@media (max-width: 480px) {
+  .exp-summary-bar {
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+  }
+  .exp-summary-divider {
+    width: 80%;
+    height: 1px;
+    margin: 0;
+  }
+  .exp-summary-item { width: 100%; }
+}
+
+/* ── Financial Ratios ─────────────────────────────────────────── */
+.exp-ratios-card {
+  margin-bottom: 28px;
+  padding: 32px 36px;
+}
+.exp-ratios-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 8px;
+}
+@media (max-width: 768px) {
+  .exp-ratios-grid { grid-template-columns: 1fr; }
+  .exp-ratios-card { padding: 20px 16px; }
+}
+
+/* Ratio card */
+.exp-ratio-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px 24px 22px;
+  box-shadow: var(--shadow-sm);
+  cursor: default;
+  transition: box-shadow var(--transition);
+}
+.exp-ratio-card:hover,
+.exp-ratio-card:focus {
+  box-shadow: var(--shadow-md);
+  outline: none;
+}
+
+/* Coloured top border */
+.exp-ratio-top-border {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  transition: background 0.35s ease;
+}
+.exp-ratio-top-border.ratio-green { background: #16a34a; }
+.exp-ratio-top-border.ratio-amber { background: #d97706; }
+.exp-ratio-top-border.ratio-red   { background: #dc2626; }
+
+/* Ratio name */
+.exp-ratio-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+
+/* Ratio value */
+.exp-ratio-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+/* Status badge */
+.exp-ratio-badge-wrap { margin-bottom: 12px; }
+.exp-ratio-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(107,114,128,0.12);
+  color: var(--text-muted);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.exp-ratio-badge.badge-green { background: rgba(22,163,74,0.13);  color: #16a34a; }
+.exp-ratio-badge.badge-amber { background: rgba(217,119,6,0.13);  color: #d97706; }
+.exp-ratio-badge.badge-red   { background: rgba(220,38,38,0.13);  color: #dc2626; }
+[data-theme="dark"] .exp-ratio-badge.badge-green { background: rgba(22,163,74,0.22);  color: #4ade80; }
+[data-theme="dark"] .exp-ratio-badge.badge-amber { background: rgba(217,119,6,0.22);  color: #fbbf24; }
+[data-theme="dark"] .exp-ratio-badge.badge-red   { background: rgba(220,38,38,0.22);  color: #f87171; }
+
+/* Target & explanation */
+.exp-ratio-target {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.exp-ratio-explain {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ── Ratio Tooltip ────────────────────────────────────────────── */
+.exp-ratio-tooltip {
+  display: none;
+  position: absolute;
+  z-index: 200;
+  background: #fff;
+  color: var(--navy);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 32px rgba(10,22,40,0.18), 0 2px 8px rgba(10,22,40,0.10);
+  padding: 14px 18px;
+  min-width: 300px;
+  max-width: 340px;
+  pointer-events: none;
+  left: 0;
+  bottom: calc(100% + 10px);
+}
+[data-theme="dark"] .exp-ratio-tooltip {
+  background: #1a2640;
+  color: #e8e6e0;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.40), 0 2px 8px rgba(0,0,0,0.25);
+}
+.exp-ratio-tooltip.tt-visible { display: block; }
+
+/* If card is near top, show below */
+.exp-ratio-tooltip.tt-below {
+  bottom: auto;
+  top: calc(100% + 10px);
+}
+
+.ert-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 3px 0;
+}
+.ert-label {
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+.ert-val {
+  font-family: 'DM Mono', 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: inherit;
+  white-space: nowrap;
+  text-align: right;
+  flex-shrink: 0;
+}
+.ert-divider {
+  border-top: 1px solid rgba(10,22,40,0.15);
+  margin: 6px 0;
+}
+[data-theme="dark"] .ert-divider { border-top-color: rgba(232,230,224,0.15); }
+.ert-final .ert-label {
+  font-weight: 700;
+  opacity: 1;
+}
+.ert-final .ert-val {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ── Clear All bar ───────────────────────────────────────────── */
+.page-clear-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 28px 0 8px;
+}
+
+.page-clear-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.page-clear-btn:hover {
+  color: #c0392b;
+  border-color: rgba(192, 57, 43, 0.45);
+  background: rgba(192, 57, 43, 0.06);
+}
+</style>

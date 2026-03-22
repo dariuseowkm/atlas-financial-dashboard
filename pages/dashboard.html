@@ -1,0 +1,1123 @@
+<!-- ═══════════════════════════════════════════════════════════
+     Atlas Financial Advisory — Dashboard Page
+     pages/dashboard.html
+     Injected into #content by app.js when Dashboard tab is active.
+════════════════════════════════════════════════════════════ -->
+
+<style>
+/* ── Dashboard-scoped styles ────────────────────────────── */
+
+/* Client Header Bar */
+.db-client-bar {
+  background: var(--navy);
+  border-radius: var(--radius-md);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  border: 1px solid rgba(201,168,76,0.18);
+  gap: 16px;
+}
+
+.db-client-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.db-client-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.db-client-name--incomplete {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(232,230,224,0.55);
+  font-style: italic;
+}
+
+.db-client-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.db-client-meeting-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.db-client-meeting-date {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(232,230,224,0.85);
+}
+
+.db-client-right {
+  display: flex;
+  align-items: center;
+}
+
+.db-atlas-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.db-atlas-mark span {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1;
+  margin-top: 1px;
+}
+
+/* Health Summary Bar */
+.db-health-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.db-health-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.db-health-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.db-health-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.db-health-dot--green  { background: #16a34a; box-shadow: 0 0 6px rgba(22,163,74,0.4); }
+.db-health-dot--amber  { background: #d97706; box-shadow: 0 0 6px rgba(217,119,6,0.4); }
+.db-health-dot--red    { background: #dc2626; box-shadow: 0 0 6px rgba(220,38,38,0.4); }
+
+.db-health-label {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.db-health-label--green { color: #16a34a; }
+.db-health-label--amber { color: #d97706; }
+.db-health-label--red   { color: #dc2626; }
+
+.db-health-sentence {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  flex: 1;
+  padding-top: 1px;
+}
+
+/* Ratio pill badges */
+.db-ratio-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.db-ratio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: opacity var(--transition), transform var(--transition);
+  text-decoration: none;
+}
+
+.db-ratio-pill:hover { opacity: 0.8; transform: translateY(-1px); }
+
+.db-ratio-pill--green {
+  background: rgba(22,163,74,0.12);
+  color: #16a34a;
+  border-color: rgba(22,163,74,0.22);
+}
+
+.db-ratio-pill--amber {
+  background: rgba(217,119,6,0.12);
+  color: #d97706;
+  border-color: rgba(217,119,6,0.22);
+}
+
+.db-ratio-pill--red {
+  background: rgba(220,38,38,0.12);
+  color: #dc2626;
+  border-color: rgba(220,38,38,0.22);
+}
+
+.db-ratio-pill--na {
+  background: rgba(107,107,128,0.10);
+  color: var(--text-muted);
+  border-color: rgba(107,107,128,0.18);
+}
+
+.db-ratio-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.db-ratio-pill--green .db-ratio-pill-dot { background: #16a34a; }
+.db-ratio-pill--amber .db-ratio-pill-dot { background: #d97706; }
+.db-ratio-pill--red   .db-ratio-pill-dot { background: #dc2626; }
+.db-ratio-pill--na    .db-ratio-pill-dot { background: var(--text-muted); }
+
+/* Two-column main layout */
+.db-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Card */
+.db-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 30px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 16px;
+}
+
+.db-card:last-child { margin-bottom: 0; }
+
+.db-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Placeholder card */
+.db-placeholder {
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 30px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.db-placeholder-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+  opacity: 0.4;
+}
+
+.db-placeholder-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Key numbers block */
+.db-key-numbers {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.db-key-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.db-key-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.db-key-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--gold);
+  text-align: right;
+}
+
+.db-key-value--large {
+  font-size: 28px;
+}
+
+.db-key-value--positive {
+  color: #16a34a;
+}
+
+.db-key-value--negative {
+  color: #dc2626;
+}
+
+.db-key-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+/* Horizontal bar chart */
+.db-bar-section {
+  margin-top: 4px;
+}
+
+.db-bar-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.db-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.db-bar-row-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  width: 62px;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.db-bar-track {
+  flex: 1;
+  height: 14px;
+  background: rgba(107,107,128,0.10);
+  border-radius: 7px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Income bar — solid navy */
+.db-bar-fill-income {
+  height: 100%;
+  background: var(--navy);
+  border-radius: 7px;
+  transition: width 0.4s ease;
+}
+
+[data-theme="dark"] .db-bar-fill-income {
+  background: #2a4a7f;
+}
+
+/* Expenses bar — segmented */
+.db-bar-fill-expenses {
+  height: 100%;
+  display: flex;
+  border-radius: 7px;
+  overflow: hidden;
+  transition: width 0.4s ease;
+}
+
+.db-bar-seg {
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* Category segment colors */
+.db-seg-lta      { background: #c9a84c; }
+.db-seg-loan     { background: #78350f; }
+.db-seg-insurance{ background: #0f766e; }
+.db-seg-taxes    { background: #b91c1c; }
+.db-seg-other    { background: #4b5563; }
+
+.db-bar-amount {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  width: 80px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+
+/* Bar tooltip inner */
+.db-bar-tt-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.db-bar-tt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 2px 0;
+  font-size: 12px;
+}
+
+.db-bar-tt-row .db-tt-label { color: rgba(232,230,224,0.65); }
+.db-bar-tt-row .db-tt-val   { color: #ffffff; font-weight: 600; text-align: right; }
+
+.db-bar-tt-divider {
+  height: 1px;
+  background: rgba(201,168,76,0.25);
+  margin: 5px 0;
+}
+
+.db-bar-tt-row--total .db-tt-label { color: var(--gold); }
+.db-bar-tt-row--total .db-tt-val   { color: var(--gold); font-weight: 700; }
+
+/* Monthly comparison */
+.db-monthly-card {
+  /* inherits .db-card */
+}
+
+.db-monthly-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.db-monthly-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.db-monthly-row:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.db-monthly-row-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.db-monthly-row-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.db-monthly-row-value--positive { color: #16a34a; }
+.db-monthly-row-value--negative { color: #dc2626; }
+
+/* Expense progress bar */
+.db-monthly-progress-wrap {
+  margin-top: 12px;
+}
+
+.db-monthly-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.db-monthly-progress-track {
+  height: 6px;
+  background: rgba(107,107,128,0.12);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.db-monthly-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease, background-color 0.3s;
+}
+
+.db-monthly-progress-fill--good    { background: #16a34a; }
+.db-monthly-progress-fill--warning { background: #d97706; }
+.db-monthly-progress-fill--danger  { background: #dc2626; }
+
+/* Cashflow ratio table */
+.db-ratio-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.db-ratio-row {
+  display: flex;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+  cursor: default;
+  position: relative;
+}
+
+.db-ratio-row:last-child { border-bottom: none; }
+
+.db-ratio-row-name {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.db-ratio-row-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 70px;
+  text-align: right;
+}
+
+.db-ratio-row-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  min-width: 88px;
+  text-align: center;
+}
+
+.db-badge--green {
+  background: rgba(22,163,74,0.12);
+  color: #16a34a;
+}
+
+.db-badge--amber {
+  background: rgba(217,119,6,0.12);
+  color: #d97706;
+}
+
+.db-badge--red {
+  background: rgba(220,38,38,0.12);
+  color: #dc2626;
+}
+
+.db-badge--na {
+  background: rgba(107,107,128,0.10);
+  color: var(--text-muted);
+}
+
+/* Ratio tooltip */
+.db-ratio-tooltip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 50;
+  background: var(--navy);
+  border: 1px solid rgba(201,168,76,0.30);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  min-width: 220px;
+  max-width: 270px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: var(--shadow-lg);
+}
+
+.db-ratio-tooltip--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.db-ratio-tooltip--below {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+.db-tt-formula {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.db-tt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+  font-size: 12px;
+}
+
+.db-tt-label { color: rgba(232,230,224,0.65); }
+.db-tt-val   { color: #ffffff; font-weight: 600; }
+
+.db-tt-divider {
+  height: 1px;
+  background: rgba(201,168,76,0.25);
+  margin: 6px 0;
+}
+
+.db-tt-row--final .db-tt-label { color: var(--gold); }
+.db-tt-row--final .db-tt-val   { color: var(--gold); font-weight: 700; }
+
+/* Column header */
+.db-col-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.db-col-heading-sub {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
+/* Scroll target anchor offset */
+.db-scroll-anchor {
+  scroll-margin-top: 90px;
+}
+
+/* Net Worth donut layout */
+.db-nw-donut-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.db-nw-donut-chart-col {
+  flex-shrink: 0;
+  width: 160px;
+  height: 160px;
+  position: relative;
+}
+
+.db-nw-donut-legend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.db-nw-legend-row {
+  display: grid;
+  grid-template-columns: 10px 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.db-nw-legend-row:last-child {
+  border-bottom: none;
+}
+
+.db-nw-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.db-nw-legend-name {
+  color: var(--text-muted);
+  font-weight: 400;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-nw-legend-amt {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.db-nw-legend-pct {
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+  min-width: 34px;
+}
+
+/* NW bar row label wider for "Liabilities" */
+.db-nw-bar-row .db-bar-row-label {
+  width: 70px;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .db-main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .db-client-bar {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .db-client-name {
+    font-size: 16px;
+  }
+
+  .db-client-center {
+    display: none;
+  }
+
+  .db-card {
+    padding: 20px 18px;
+  }
+
+  .db-key-value {
+    font-size: 20px;
+  }
+
+  .db-key-value--large {
+    font-size: 23px;
+  }
+
+  .db-ratio-pills {
+    gap: 5px;
+  }
+
+  .db-ratio-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+
+  .db-bar-amount {
+    width: 68px;
+    font-size: 11px;
+  }
+
+  .db-nw-donut-wrap {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .db-nw-donut-legend {
+    width: 100%;
+  }
+}
+</style>
+
+<!-- Client Header Bar -->
+<div class="db-client-bar">
+  <div class="db-client-left">
+    <div class="db-client-name" id="db-client-name">—</div>
+  </div>
+  <div class="db-client-center">
+    <div class="db-client-meeting-label">Meeting Date</div>
+    <div class="db-client-meeting-date" id="db-meeting-date">—</div>
+  </div>
+  <div class="db-client-right">
+    <div class="db-atlas-mark"><span>A</span></div>
+  </div>
+</div>
+
+
+<!-- Financial Health Summary Bar -->
+<div class="db-health-bar" id="db-health-bar">
+  <div class="db-health-top">
+    <div class="db-health-indicator">
+      <div class="db-health-dot db-health-dot--na" id="db-health-dot"></div>
+      <div class="db-health-label db-health-label--na" id="db-health-label">—</div>
+    </div>
+    <div class="db-health-sentence" id="db-health-sentence">Complete the Income and Expenses tabs to see your health summary.</div>
+  </div>
+  <div class="db-ratio-pills" id="db-ratio-pills">
+    <!-- pills injected by JS -->
+  </div>
+</div>
+
+<!-- Main Two-Column Layout -->
+<div class="db-main-grid">
+
+  <!-- LEFT COLUMN: Cashflow -->
+  <div class="db-col" id="db-cashflow-col">
+    <div class="db-col-heading">
+      Cashflow
+    </div>
+
+    <!-- Block 1: Key Numbers -->
+    <div class="db-card db-scroll-anchor" id="db-cf-key-numbers">
+      <div class="db-section-label">Annual Overview</div>
+      <div class="db-key-numbers">
+        <div class="db-key-row">
+          <div class="db-key-label">Net Annual Income</div>
+          <div class="db-key-value" id="db-net-annual">—</div>
+        </div>
+        <div class="db-key-divider"></div>
+        <div class="db-key-row">
+          <div class="db-key-label">Annual Expenses</div>
+          <div class="db-key-value" id="db-annual-expenses">—</div>
+        </div>
+        <div class="db-key-divider"></div>
+        <div class="db-key-row">
+          <div class="db-key-label">Net Cashflow</div>
+          <div class="db-key-value db-key-value--large" id="db-net-cashflow">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Block 2: Income vs Expenses Bar -->
+    <div class="db-card" id="db-cf-bar-chart">
+      <div class="db-section-label">Net Annual Income vs Expenses</div>
+      <div class="db-bar-section" id="db-income-bar-section">
+        <div class="db-bar-row">
+          <div class="db-bar-row-label">Income</div>
+          <div class="db-bar-track" id="db-income-bar-track">
+            <div class="db-bar-fill-income" id="db-income-bar" style="width:100%"></div>
+          </div>
+          <div class="db-bar-amount" id="db-income-bar-amt">—</div>
+        </div>
+        <div class="db-bar-row">
+          <div class="db-bar-row-label">Expenses</div>
+          <div class="db-bar-track" id="db-expenses-bar-track">
+            <div class="db-bar-fill-expenses" id="db-expenses-bar" style="width:0%"></div>
+          </div>
+          <div class="db-bar-amount" id="db-expenses-bar-amt">—</div>
+        </div>
+      </div>
+      <div id="db-bar-placeholder" class="db-placeholder-text" style="display:none;font-size:12px;color:var(--text-muted);margin-top:8px;">
+        Complete Income and Expenses tabs to see this chart.
+      </div>
+    </div>
+    <!-- Floating bar tooltip (shared) -->
+    <div id="db-bar-tooltip" style="
+      position:fixed;z-index:200;
+      background:var(--navy);border:1px solid rgba(201,168,76,0.30);
+      border-radius:var(--radius-md);padding:12px 16px;
+      min-width:200px;max-width:260px;pointer-events:none;
+      opacity:0;transition:opacity 0.15s ease;box-shadow:var(--shadow-lg);
+    "></div>
+
+    <!-- Block 3: Monthly Comparison -->
+    <div class="db-card db-monthly-card" id="db-cf-monthly">
+      <div class="db-section-label">Average Monthly Snapshot</div>
+      <div class="db-monthly-rows">
+        <div class="db-monthly-row">
+          <div class="db-monthly-row-label">Monthly Take-Home (after CPF)</div>
+          <div class="db-monthly-row-value" id="db-monthly-takehome">—</div>
+        </div>
+        <div class="db-monthly-row">
+          <div class="db-monthly-row-label">Monthly Expenses</div>
+          <div class="db-monthly-row-value" id="db-monthly-expenses">—</div>
+        </div>
+        <div class="db-monthly-row">
+          <div class="db-monthly-row-label">Monthly Surplus / Deficit</div>
+          <div class="db-monthly-row-value" id="db-monthly-surplus">—</div>
+        </div>
+      </div>
+      <div class="db-monthly-progress-wrap" id="db-monthly-progress-wrap" style="display:none">
+        <div class="db-monthly-progress-label">
+          <span>Expenses as % of take-home</span>
+          <span id="db-monthly-progress-pct">—</span>
+        </div>
+        <div class="db-monthly-progress-track">
+          <div class="db-monthly-progress-fill" id="db-monthly-progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Block 4: Cashflow Ratios -->
+    <div class="db-card db-scroll-anchor" id="db-cf-ratios">
+      <div class="db-section-label">Cashflow Ratios</div>
+      <div class="db-ratio-table" id="db-cashflow-ratio-table">
+
+        <!-- Emergency Funds -->
+        <div class="db-ratio-row" id="db-ratio-row-emergency" tabindex="0">
+          <div class="db-ratio-row-name">Emergency Funds</div>
+          <div class="db-ratio-row-value" id="db-ratio-val-emergency">—</div>
+          <div class="db-ratio-row-badge db-badge--na" id="db-ratio-badge-emergency">—</div>
+          <div class="db-ratio-tooltip" id="db-tt-emergency">
+            <div class="db-tt-formula">Cash Savings ÷ Monthly Expenses</div>
+            <div class="db-tt-row"><span class="db-tt-label">Cash Savings</span><span class="db-tt-val" id="db-tt-emg-cash">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Monthly Expenses</span><span class="db-tt-val" id="db-tt-emg-exp">—</span></div>
+            <div class="db-tt-divider"></div>
+            <div class="db-tt-row db-tt-row--final"><span class="db-tt-label">Result</span><span class="db-tt-val" id="db-tt-emg-result">—</span></div>
+          </div>
+        </div>
+
+        <!-- TDSR -->
+        <div class="db-ratio-row" id="db-ratio-row-tdsr" tabindex="0">
+          <div class="db-ratio-row-name">Total Debt Servicing (TDSR)</div>
+          <div class="db-ratio-row-value" id="db-ratio-val-tdsr">—</div>
+          <div class="db-ratio-row-badge db-badge--na" id="db-ratio-badge-tdsr">—</div>
+          <div class="db-ratio-tooltip" id="db-tt-tdsr">
+            <div class="db-tt-formula">Monthly Loan Repayments ÷ Gross Monthly Income</div>
+            <div class="db-tt-row"><span class="db-tt-label">Annual Loan Repayments</span><span class="db-tt-val" id="db-tt-tdsr-annual">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Monthly Repayments</span><span class="db-tt-val" id="db-tt-tdsr-monthly">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Gross Monthly Income</span><span class="db-tt-val" id="db-tt-tdsr-income">—</span></div>
+            <div class="db-tt-divider"></div>
+            <div class="db-tt-row db-tt-row--final"><span class="db-tt-label">TDSR</span><span class="db-tt-val" id="db-tt-tdsr-result">—</span></div>
+          </div>
+        </div>
+
+        <!-- LTA -->
+        <div class="db-ratio-row" id="db-ratio-row-lta" tabindex="0">
+          <div class="db-ratio-row-name">Long Term Accumulation (LTA)</div>
+          <div class="db-ratio-row-value" id="db-ratio-val-lta">—</div>
+          <div class="db-ratio-row-badge db-badge--na" id="db-ratio-badge-lta">—</div>
+          <div class="db-ratio-tooltip" id="db-tt-lta">
+            <div class="db-tt-formula">Annual LTA ÷ Annual Gross Income</div>
+            <div class="db-tt-row"><span class="db-tt-label">Annual LTA</span><span class="db-tt-val" id="db-tt-lta-amt">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Annual Gross Income</span><span class="db-tt-val" id="db-tt-lta-income">—</span></div>
+            <div class="db-tt-divider"></div>
+            <div class="db-tt-row db-tt-row--final"><span class="db-tt-label">LTA Ratio</span><span class="db-tt-val" id="db-tt-lta-result">—</span></div>
+          </div>
+        </div>
+
+        <!-- Protection Coverage -->
+        <div class="db-ratio-row" id="db-ratio-row-protection" tabindex="0">
+          <div class="db-ratio-row-name">Protection Coverage</div>
+          <div class="db-ratio-row-value" id="db-ratio-val-protection">—</div>
+          <div class="db-ratio-row-badge db-badge--na" id="db-ratio-badge-protection">—</div>
+          <div class="db-ratio-tooltip" id="db-tt-protection">
+            <div class="db-tt-formula">Annual Insurance ÷ Annual Gross Income</div>
+            <div class="db-tt-row"><span class="db-tt-label">Annual Insurance Premiums</span><span class="db-tt-val" id="db-tt-prot-amt">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Annual Gross Income</span><span class="db-tt-val" id="db-tt-prot-income">—</span></div>
+            <div class="db-tt-divider"></div>
+            <div class="db-tt-row db-tt-row--final"><span class="db-tt-label">Coverage Ratio</span><span class="db-tt-val" id="db-tt-prot-result">—</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /left column -->
+
+  <!-- RIGHT COLUMN: Net Worth -->
+  <div class="db-col" id="db-networth-col">
+    <div class="db-col-heading">
+      Net Worth
+    </div>
+
+    <!-- NW placeholder (shown when no assets data) -->
+    <div class="db-placeholder" id="db-nw-placeholder" style="display:none;">
+      <div class="db-placeholder-icon">◈</div>
+      <div class="db-placeholder-text">Complete Assets &amp; Liabilities tab to see this section.</div>
+    </div>
+
+    <!-- Block 1: Key Numbers -->
+    <div class="db-card db-scroll-anchor" id="db-nw-key-numbers">
+      <div class="db-section-label">Net Worth Overview</div>
+      <div class="db-key-numbers">
+        <div class="db-key-row">
+          <div class="db-key-label">Total Assets</div>
+          <div class="db-key-value" id="db-nw-total-assets">—</div>
+        </div>
+        <div class="db-key-divider"></div>
+        <div class="db-key-row">
+          <div class="db-key-label">Total Liabilities</div>
+          <div class="db-key-value" id="db-nw-total-liab">—</div>
+        </div>
+        <div class="db-key-divider"></div>
+        <div class="db-key-row">
+          <div class="db-key-label">Net Worth</div>
+          <div class="db-key-value db-key-value--large" id="db-nw-net-worth">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Block 2: Assets vs Liabilities Horizontal Bar -->
+    <div class="db-card" id="db-nw-bar-card">
+      <div class="db-section-label">Assets vs Liabilities</div>
+      <!-- Assets bar -->
+      <div class="db-bar-row db-nw-bar-row">
+        <div class="db-bar-row-label">Assets</div>
+        <div class="db-bar-track" id="db-nw-assets-track">
+          <div class="db-nw-assets-fill" id="db-nw-assets-bar" style="width:100%;height:100%;display:flex;border-radius:7px;overflow:hidden;"></div>
+        </div>
+        <div class="db-bar-amount" id="db-nw-assets-amt">—</div>
+      </div>
+      <!-- Liabilities bar -->
+      <div class="db-bar-row db-nw-bar-row" style="margin-top:6px;">
+        <div class="db-bar-row-label">Liabilities</div>
+        <div class="db-bar-track" id="db-nw-liab-track">
+          <div class="db-nw-liab-fill" id="db-nw-liab-bar" style="height:100%;background:#dc2626;border-radius:7px;transition:width 0.4s ease;width:0%;"></div>
+        </div>
+        <div class="db-bar-amount" id="db-nw-liab-amt">—</div>
+      </div>
+      <!-- NW bar placeholder -->
+      <div id="db-nw-bar-placeholder" class="db-placeholder-text" style="display:none;font-size:12px;color:var(--text-muted);margin-top:8px;">
+        Complete Assets &amp; Liabilities tab to see this chart.
+      </div>
+    </div>
+    <!-- Floating NW bar tooltip -->
+    <div id="db-nw-bar-tooltip" style="
+      position:fixed;z-index:200;
+      background:var(--navy);border:1px solid rgba(201,168,76,0.30);
+      border-radius:var(--radius-md);padding:12px 16px;
+      min-width:200px;max-width:280px;pointer-events:none;
+      opacity:0;transition:opacity 0.15s ease;box-shadow:var(--shadow-lg);
+    "></div>
+
+    <!-- Block 3: Asset Allocation Donut -->
+    <div class="db-card" id="db-nw-donut-card">
+      <div class="db-section-label">Asset Allocation</div>
+      <div class="db-nw-donut-wrap" id="db-nw-donut-wrap">
+        <div class="db-nw-donut-chart-col">
+          <canvas id="db-nw-donut-canvas" width="160" height="160"></canvas>
+        </div>
+        <div class="db-nw-donut-legend" id="db-nw-donut-legend">
+          <!-- injected by JS -->
+        </div>
+      </div>
+      <div id="db-nw-donut-placeholder" class="db-placeholder-text" style="display:none;font-size:12px;color:var(--text-muted);margin-top:4px;">
+        Complete Assets &amp; Liabilities tab to see this chart.
+      </div>
+    </div>
+
+    <!-- Block 4: Net Worth Ratios -->
+    <div class="db-card db-scroll-anchor" id="db-nw-ratios-card">
+      <div class="db-section-label">Net Worth Ratios</div>
+      <div class="db-ratio-table" id="db-nw-ratio-table">
+
+        <!-- Debt to Assets -->
+        <div class="db-ratio-row" id="db-ratio-row-dta" tabindex="0">
+          <div class="db-ratio-row-name">Debt to Assets</div>
+          <div class="db-ratio-row-value" id="db-ratio-val-dta">—</div>
+          <div class="db-ratio-row-badge db-badge--na" id="db-ratio-badge-dta">—</div>
+          <div class="db-ratio-tooltip" id="db-tt-dta">
+            <div class="db-tt-formula">Total Liabilities ÷ Total Assets</div>
+            <div class="db-tt-row"><span class="db-tt-label">Total Liabilities</span><span class="db-tt-val" id="db-tt-dta-liab">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Total Assets</span><span class="db-tt-val" id="db-tt-dta-assets">—</span></div>
+            <div class="db-tt-divider"></div>
+            <div class="db-tt-row db-tt-row--final"><span class="db-tt-label">Debt to Assets</span><span class="db-tt-val" id="db-tt-dta-result">—</span></div>
+            <div class="db-tt-row" style="margin-top:4px;"><span class="db-tt-label" style="font-size:10px;">Target: below 50%</span></div>
+          </div>
+        </div>
+
+        <!-- Efficiency Ratio incl. CPF -->
+        <div class="db-ratio-row" id="db-ratio-row-eff-incl" tabindex="0">
+          <div class="db-ratio-row-name">Efficiency Ratio (incl. CPF)</div>
+          <div class="db-ratio-row-value" id="db-ratio-val-eff-incl">—</div>
+          <div class="db-ratio-row-badge db-badge--na" id="db-ratio-badge-eff-incl">—</div>
+          <div class="db-ratio-tooltip" id="db-tt-eff-incl">
+            <div class="db-tt-formula">Invested Assets ÷ Net Worth</div>
+            <div class="db-tt-row"><span class="db-tt-label">Inv. Property</span><span class="db-tt-val" id="db-tt-effi-invprop">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">CPF (all)</span><span class="db-tt-val" id="db-tt-effi-cpf">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Liquid Assets</span><span class="db-tt-val" id="db-tt-effi-liquid">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Locked Assets</span><span class="db-tt-val" id="db-tt-effi-locked">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">= Invested Assets</span><span class="db-tt-val" id="db-tt-effi-invested">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Net Worth</span><span class="db-tt-val" id="db-tt-effi-nw">—</span></div>
+            <div class="db-tt-divider"></div>
+            <div class="db-tt-row db-tt-row--final"><span class="db-tt-label">Efficiency (incl. CPF)</span><span class="db-tt-val" id="db-tt-effi-result">—</span></div>
+            <div class="db-tt-row" style="margin-top:4px;"><span class="db-tt-label" style="font-size:10px;">Target: at least 50%</span></div>
+          </div>
+        </div>
+
+        <!-- Efficiency Ratio excl. CPF -->
+        <div class="db-ratio-row" id="db-ratio-row-eff-excl" tabindex="0">
+          <div class="db-ratio-row-name">Efficiency Ratio (excl. CPF)</div>
+          <div class="db-ratio-row-value" id="db-ratio-val-eff-excl">—</div>
+          <div class="db-ratio-row-badge db-badge--na" id="db-ratio-badge-eff-excl">—</div>
+          <div class="db-ratio-tooltip" id="db-tt-eff-excl">
+            <div class="db-tt-formula">Invested ex-CPF ÷ Net Worth</div>
+            <div class="db-tt-row"><span class="db-tt-label">Inv. Property</span><span class="db-tt-val" id="db-tt-effe-invprop">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Liquid Assets</span><span class="db-tt-val" id="db-tt-effe-liquid">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Locked Assets</span><span class="db-tt-val" id="db-tt-effe-locked">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">CPFIS-OA + SA</span><span class="db-tt-val" id="db-tt-effe-cpfis">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">= Invested ex-CPF</span><span class="db-tt-val" id="db-tt-effe-invested">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Net Worth</span><span class="db-tt-val" id="db-tt-effe-nw">—</span></div>
+            <div class="db-tt-divider"></div>
+            <div class="db-tt-row db-tt-row--final"><span class="db-tt-label">Efficiency (excl. CPF)</span><span class="db-tt-val" id="db-tt-effe-result">—</span></div>
+            <div class="db-tt-row" style="margin-top:4px;"><span class="db-tt-label" style="font-size:10px;">Target: at least 50%</span></div>
+          </div>
+        </div>
+
+        <!-- Liquid Assets Ratio -->
+        <div class="db-ratio-row" id="db-ratio-row-liquid" tabindex="0">
+          <div class="db-ratio-row-name">Liquid Assets Ratio</div>
+          <div class="db-ratio-row-value" id="db-ratio-val-liquid">—</div>
+          <div class="db-ratio-row-badge db-badge--na" id="db-ratio-badge-liquid">—</div>
+          <div class="db-ratio-tooltip" id="db-tt-liquid">
+            <div class="db-tt-formula">Liquid Assets ÷ Net Worth</div>
+            <div class="db-tt-row"><span class="db-tt-label">Cash Savings</span><span class="db-tt-val" id="db-tt-liq-cash">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Liquid Assets</span><span class="db-tt-val" id="db-tt-liq-liquid">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">= Total Liquid</span><span class="db-tt-val" id="db-tt-liq-total">—</span></div>
+            <div class="db-tt-row"><span class="db-tt-label">Net Worth</span><span class="db-tt-val" id="db-tt-liq-nw">—</span></div>
+            <div class="db-tt-divider"></div>
+            <div class="db-tt-row db-tt-row--final"><span class="db-tt-label">Liquid Assets Ratio</span><span class="db-tt-val" id="db-tt-liq-result">—</span></div>
+            <div class="db-tt-row" style="margin-top:4px;"><span class="db-tt-label" style="font-size:10px;">Target: at least 15%</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /right column -->
+
+</div><!-- /db-main-grid -->

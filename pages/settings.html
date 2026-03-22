@@ -1,0 +1,78 @@
+<div class="settings-header">
+  <h1 class="settings-heading">Settings</h1>
+  <p class="settings-sub">Client profile and advisor configuration</p>
+</div>
+
+<div class="card">
+  <p class="card-section-label">Client Profile</p>
+
+  <form id="client-form" novalidate autocomplete="off">
+    <div class="form-grid">
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label for="f-name">Full Name</label>
+        <input type="text" id="f-name" name="fullName" placeholder="e.g. Jonathan Tan" />
+      </div>
+
+      <!-- Age -->
+      <div class="form-group">
+        <label for="f-age">Age</label>
+        <input type="number" id="f-age" name="age" placeholder="Auto-calculated" min="1" max="120" readonly />
+      </div>
+
+      <!-- Date of Birth -->
+      <div class="form-group">
+        <label for="f-dob">Date of Birth</label>
+        <input type="date" id="f-dob" name="dob" />
+      </div>
+
+      <!-- Gender -->
+      <div class="form-group">
+        <label for="f-gender">Gender</label>
+        <div class="select-wrapper">
+          <select id="f-gender" name="gender">
+            <option value="" disabled selected>Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Nationality -->
+      <div class="form-group">
+        <label for="f-nationality">Nationality</label>
+        <div class="select-wrapper">
+          <select id="f-nationality" name="nationality">
+            <option value="" disabled selected>Select nationality</option>
+            <option value="Singaporean">Singaporean</option>
+            <option value="PR">Permanent Resident (PR)</option>
+            <option value="Foreigner">Foreigner</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Meeting Date -->
+      <div class="form-group">
+        <label for="f-meeting">Meeting Date</label>
+        <input type="date" id="f-meeting" name="meetingDate" />
+      </div>
+
+      <!-- Advisor Notes -->
+      <div class="form-group full-width">
+        <div class="notes-label-row">
+          <label for="f-notes">Advisor Notes</label>
+          <span class="advisor-badge">For advisor use only</span>
+        </div>
+        <textarea id="f-notes" name="notes" placeholder="Internal notes, observations, client context…"></textarea>
+      </div>
+
+    </div><!-- /form-grid -->
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Save Details</button>
+      <span class="save-confirm" id="save-confirm">✓ Saved</span>
+    </div>
+
+  </form>
+</div><!-- /card -->

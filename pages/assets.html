@@ -1,0 +1,400 @@
+<!-- ═══════════════════════════════════════════════════════════
+   Atlas Financial Advisory — Assets & Liabilities Tab
+   pages/assets.html
+═══════════════════════════════════════════════════════════ -->
+
+<!-- ─── SUMMARY BAR ─────────────────────────────────────────── -->
+<div class="al-summary-bar">
+  <div class="al-summary-item">
+    <span class="al-summary-label">Total Assets</span>
+    <span class="al-summary-value" id="bar-total-assets">$0</span>
+  </div>
+  <div class="al-summary-divider"></div>
+  <div class="al-summary-item">
+    <span class="al-summary-label">Total Liabilities</span>
+    <span class="al-summary-value al-summary-value--liab" id="bar-total-liab">$0</span>
+  </div>
+  <div class="al-summary-divider"></div>
+  <div class="al-summary-item">
+    <span class="al-summary-label">Net Worth</span>
+    <span class="al-summary-value" id="bar-net-worth">$0</span>
+  </div>
+</div>
+
+<!-- ─── SECTION 1: NET WORTH SNAPSHOT CHARTS ──────────────── -->
+<div class="al-card al-section-card" id="card-networth-charts">
+  <div class="al-card-header">
+    <span class="al-card-title">Net Worth Breakdown</span>
+  </div>
+  <div class="al-charts-grid">
+    <!-- Assets Donut -->
+    <div class="al-chart-panel">
+      <div class="al-chart-subtitle">Assets</div>
+      <div class="al-chart-wrap">
+        <canvas id="chart-assets"></canvas>
+      </div>
+      <div class="al-chart-legend" id="legend-assets"></div>
+      <div class="al-chart-placeholder" id="chart-assets-placeholder" style="display:none">No assets entered</div>
+    </div>
+    <!-- Liabilities Donut -->
+    <div class="al-chart-panel">
+      <div class="al-chart-subtitle">Liabilities</div>
+      <div class="al-chart-wrap">
+        <canvas id="chart-liabilities"></canvas>
+      </div>
+      <div class="al-chart-legend" id="legend-liabilities"></div>
+      <div class="al-chart-placeholder" id="chart-liab-placeholder" style="display:none">No liabilities entered</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SECTION 2: FINANCIAL RATIOS ───────────────────────── -->
+<div class="al-card al-section-card" id="card-ratios">
+  <div class="al-card-header">
+    <span class="al-card-title">Financial Ratios</span>
+  </div>
+  <div class="al-ratios-grid" id="ratios-grid">
+    <!-- Ratio 1: Efficiency Ratio incl. CPF (swapped to first) -->
+    <div class="al-ratio-card" id="ratio-eff-incl">
+      <div class="al-ratio-name">Efficiency Ratio (incl. CPF)</div>
+      <div class="al-ratio-value" id="ratio-eff-incl-value">—</div>
+      <div class="al-ratio-badge" id="ratio-eff-incl-badge"></div>
+      <div class="al-ratio-target">Ideal: at least 50%</div>
+      <div class="al-ratio-explain">How much of your net worth is in invested or working assets (including CPF)</div>
+    </div>
+    <!-- Ratio 2: Debt to Assets (swapped to second) -->
+    <div class="al-ratio-card" id="ratio-dta">
+      <div class="al-ratio-name">Debt to Assets</div>
+      <div class="al-ratio-value" id="ratio-dta-value">—</div>
+      <div class="al-ratio-badge" id="ratio-dta-badge"></div>
+      <div class="al-ratio-target">Ideal: below 50%</div>
+      <div class="al-ratio-explain">Portion of your total assets funded by debt</div>
+    </div>
+    <!-- Ratio 3: Efficiency Ratio excl. CPF -->
+    <div class="al-ratio-card" id="ratio-eff-excl">
+      <div class="al-ratio-name">Efficiency Ratio (excl. CPF)</div>
+      <div class="al-ratio-value" id="ratio-eff-excl-value">—</div>
+      <div class="al-ratio-badge" id="ratio-eff-excl-badge"></div>
+      <div class="al-ratio-target">Ideal: at least 50%</div>
+      <div class="al-ratio-explain">How much of your net worth is in freely accessible invested assets (excluding core CPF)</div>
+    </div>
+    <!-- Ratio 4: Liquid Assets Ratio -->
+    <div class="al-ratio-card" id="ratio-liquid">
+      <div class="al-ratio-name">Liquid Assets Ratio</div>
+      <div class="al-ratio-value" id="ratio-liquid-value">—</div>
+      <div class="al-ratio-badge" id="ratio-liquid-badge"></div>
+      <div class="al-ratio-target">Ideal: at least 15%</div>
+      <div class="al-ratio-explain">Portion of your net worth held in liquid, accessible cash and investments</div>
+    </div>
+    <!-- Ratio 5: Emergency Funds Ratio -->
+    <div class="al-ratio-card al-ratio-card--wide" id="ratio-emergency">
+      <div class="al-ratio-name">Emergency Funds Ratio</div>
+      <div class="al-ratio-value" id="ratio-emergency-value">—</div>
+      <div class="al-ratio-badge" id="ratio-emergency-badge"></div>
+      <div class="al-ratio-target">Ideal: 6–12 months</div>
+      <div class="al-ratio-explain">How long your cash savings would cover living expenses if income stopped</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PAGE HEADER ──────────────────────────────────────────── -->
+<div class="al-page-header">
+  <h1 class="al-heading">Assets &amp; Liabilities</h1>
+  <p class="al-sub">Net worth, property, investments, and outstanding loans</p>
+</div>
+
+<!-- ─── TWO-COLUMN LAYOUT ────────────────────────────────────── -->
+<div class="al-columns">
+
+  <!-- ══════════════════════════════════════════════════════════
+       LEFT COLUMN — ASSETS
+  ══════════════════════════════════════════════════════════ -->
+  <div class="al-col al-col--assets">
+
+    <!-- Card 1: Residential Property -->
+    <div class="al-card al-card--asset" id="card-res-property">
+      <div class="al-card-header">
+        <span class="al-card-title">Residential Property</span>
+      </div>
+      <div class="al-rows" id="rows-res-property">
+        <!-- dynamic rows injected here -->
+      </div>
+      <button class="al-add-btn" data-card="res-property">+ Add Property</button>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value" id="total-res-property">$0</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Investment Property -->
+    <div class="al-card al-card--asset" id="card-inv-property">
+      <div class="al-card-header">
+        <span class="al-card-title">Investment Property</span>
+      </div>
+      <div class="al-rows" id="rows-inv-property">
+      </div>
+      <button class="al-add-btn" data-card="inv-property">+ Add Property</button>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value" id="total-inv-property">$0</span>
+      </div>
+    </div>
+
+    <!-- Card 3: Car -->
+    <div class="al-card al-card--asset" id="card-car">
+      <div class="al-card-header">
+        <span class="al-card-title">Car</span>
+      </div>
+      <div class="al-rows" id="rows-car">
+      </div>
+      <button class="al-add-btn" data-card="car">+ Add Car</button>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value" id="total-car">$0</span>
+      </div>
+    </div>
+
+    <!-- Card 4: CPF -->
+    <div class="al-card al-card--asset" id="card-cpf">
+      <div class="al-card-header">
+        <span class="al-card-title">CPF</span>
+      </div>
+      <div class="al-rows" id="rows-cpf">
+        <div class="al-row al-row--fixed">
+          <span class="al-row-label">OA (Ordinary Account)</span>
+          <div class="al-input-wrap">
+            <span class="al-input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="al-input al-input--value" id="cpf-oa" data-card="cpf" data-key="oa" placeholder="0" />
+          </div>
+        </div>
+        <div class="al-row al-row--fixed">
+          <span class="al-row-label">SA (Special Account)</span>
+          <div class="al-input-wrap">
+            <span class="al-input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="al-input al-input--value" id="cpf-sa" data-card="cpf" data-key="sa" placeholder="0" min="0" step="1" />
+          </div>
+        </div>
+        <div class="al-row al-row--fixed">
+          <span class="al-row-label">MA (MediSave Account)</span>
+          <div class="al-input-wrap">
+            <span class="al-input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="al-input al-input--value" id="cpf-ma" data-card="cpf" data-key="ma" placeholder="0" min="0" step="1" />
+          </div>
+        </div>
+        <div class="al-row al-row--fixed">
+          <span class="al-row-label">RA (Retirement Account)</span>
+          <div class="al-input-wrap">
+            <span class="al-input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="al-input al-input--value" id="cpf-ra" data-card="cpf" data-key="ra" placeholder="0" min="0" step="1" />
+          </div>
+        </div>
+        <div class="al-row al-row--fixed">
+          <span class="al-row-label">CPFIS — OA</span>
+          <div class="al-input-wrap">
+            <span class="al-input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="al-input al-input--value" id="cpf-cpfis-oa" data-card="cpf" data-key="cpfis_oa" placeholder="0" min="0" step="1" />
+          </div>
+        </div>
+        <div class="al-row al-row--fixed">
+          <span class="al-row-label">CPFIS — SA</span>
+          <div class="al-input-wrap">
+            <span class="al-input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="al-input al-input--value" id="cpf-cpfis-sa" data-card="cpf" data-key="cpfis_sa" placeholder="0" min="0" step="1" />
+          </div>
+        </div>
+      </div>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value" id="total-cpf">$0</span>
+      </div>
+      <p class="al-card-note">CPF funds are not freely accessible</p>
+    </div>
+
+    <!-- Card 5: Cash Savings -->
+    <div class="al-card al-card--asset" id="card-cash">
+      <div class="al-card-header">
+        <span class="al-card-title">Cash Savings</span>
+      </div>
+      <div class="al-rows" id="rows-cash">
+      </div>
+      <button class="al-add-btn" data-card="cash">+ Add Account</button>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value" id="total-cash">$0</span>
+      </div>
+    </div>
+
+    <!-- Card 6: Liquid Assets -->
+    <div class="al-card al-card--asset" id="card-liquid">
+      <div class="al-card-header">
+        <span class="al-card-title">
+          Liquid Assets
+          <span class="al-info-icon" data-tooltip="Assets that can be accessed or converted to cash quickly, typically within 1–2 weeks. Examples: stocks, ETFs, unit trusts, robo-advisor portfolios (Syfe, StashAway, Endowus), money market funds.">ℹ️
+            <span class="al-tooltip"></span>
+          </span>
+        </span>
+      </div>
+      <div class="al-rows" id="rows-liquid">
+      </div>
+      <button class="al-add-btn" data-card="liquid">+ Add Item</button>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value" id="total-liquid">$0</span>
+      </div>
+    </div>
+
+    <!-- Card 7: Locked Assets -->
+    <div class="al-card al-card--asset" id="card-locked">
+      <div class="al-card-header">
+        <span class="al-card-title">
+          Locked Assets
+          <span class="al-info-icon" data-tooltip="Assets that are not freely accessible and may have penalties or restrictions for early withdrawal. Examples: endowment plans, SRS funds (locked until retirement), fixed deposits, bonds.">ℹ️
+            <span class="al-tooltip"></span>
+          </span>
+        </span>
+      </div>
+      <div class="al-rows" id="rows-locked">
+      </div>
+      <button class="al-add-btn" data-card="locked">+ Add Item</button>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value" id="total-locked">$0</span>
+      </div>
+    </div>
+
+  </div><!-- /al-col--assets -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       RIGHT COLUMN — LIABILITIES
+  ══════════════════════════════════════════════════════════ -->
+  <div class="al-col al-col--liab">
+
+    <!-- Card 1: Property Loans -->
+    <div class="al-card al-card--liab" id="card-prop-loans">
+      <div class="al-card-header">
+        <span class="al-card-title">Property Loans</span>
+      </div>
+      <div class="al-rows" id="rows-prop-loans">
+      </div>
+      <button class="al-add-btn al-add-btn--liab" data-card="prop-loans">+ Add Loan</button>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value al-card-total-value--liab" id="total-prop-loans">$0</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Car Loans -->
+    <div class="al-card al-card--liab" id="card-car-loans">
+      <div class="al-card-header">
+        <span class="al-card-title">Car Loans</span>
+      </div>
+      <div class="al-rows" id="rows-car-loans">
+      </div>
+      <button class="al-add-btn al-add-btn--liab" data-card="car-loans">+ Add Loan</button>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value al-card-total-value--liab" id="total-car-loans">$0</span>
+      </div>
+    </div>
+
+    <!-- Card 3: Personal Debt -->
+    <div class="al-card al-card--liab" id="card-personal-debt">
+      <div class="al-card-header">
+        <span class="al-card-title">Personal Debt</span>
+      </div>
+      <div class="al-rows" id="rows-personal-debt">
+        <div class="al-row al-row--fixed">
+          <span class="al-row-label">Personal Loan</span>
+          <div class="al-input-wrap">
+            <span class="al-input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="al-input al-input--value" id="liab-personal-loan" data-card="personal-debt" data-key="personal_loan" placeholder="0" min="0" step="1" />
+          </div>
+        </div>
+        <div class="al-row al-row--fixed">
+          <span class="al-row-label">Credit Card Outstanding</span>
+          <div class="al-input-wrap">
+            <span class="al-input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="al-input al-input--value" id="liab-credit-card" data-card="personal-debt" data-key="credit_card" placeholder="0" min="0" step="1" />
+          </div>
+        </div>
+        <div class="al-row al-row--fixed">
+          <span class="al-row-label">Buy Now Pay Later</span>
+          <div class="al-input-wrap">
+            <span class="al-input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="al-input al-input--value" id="liab-bnpl" data-card="personal-debt" data-key="bnpl" placeholder="0" min="0" step="1" />
+          </div>
+        </div>
+      </div>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value al-card-total-value--liab" id="total-personal-debt">$0</span>
+      </div>
+    </div>
+
+    <!-- Card 4: Others (Liabilities) -->
+    <div class="al-card al-card--liab" id="card-liab-others">
+      <div class="al-card-header">
+        <span class="al-card-title">Others</span>
+      </div>
+      <div class="al-rows" id="rows-liab-others">
+      </div>
+      <button class="al-add-btn al-add-btn--liab" data-card="liab-others" title="e.g. Student Loan, Pawn Shop, Friends and Family">+ Add Item</button>
+      <div class="al-card-total-row">
+        <span class="al-card-total-label">Total</span>
+        <span class="al-card-total-value al-card-total-value--liab" id="total-liab-others">$0</span>
+      </div>
+    </div>
+
+  </div><!-- /al-col--liab -->
+
+</div><!-- /al-columns -->
+
+<!-- ─── SECTION 3: INSURANCE COVERAGE ────────────────────── -->
+<div class="al-card al-section-card" id="card-insurance">
+  <div class="al-card-header">
+    <span class="al-card-title">Death Benefit Coverage</span>
+  </div>
+  <div class="al-rows" id="rows-insurance">
+    <!-- dynamic insurance rows injected here -->
+  </div>
+  <button class="al-add-btn" id="btn-add-insurance">+ Add Policy</button>
+  <div class="al-card-total-row">
+    <span class="al-card-total-label">Total Death Benefit Coverage</span>
+    <span class="al-card-total-value" id="total-insurance">$0</span>
+  </div>
+  <p class="al-card-note">For reference only. Does not constitute a needs analysis.</p>
+</div>
+
+<!-- ─── CLEAR ALL ──────────────────────────────────────────────── -->
+<div class="page-clear-bar">
+  <button class="page-clear-btn" id="btn-clear-assets" type="button">Clear All Inputs</button>
+</div>
+
+<style>
+/* ── Clear All bar ───────────────────────────────────────────── */
+.page-clear-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 28px 0 8px;
+}
+
+.page-clear-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.page-clear-btn:hover {
+  color: #c0392b;
+  border-color: rgba(192, 57, 43, 0.45);
+  background: rgba(192, 57, 43, 0.06);
+}
+</style>

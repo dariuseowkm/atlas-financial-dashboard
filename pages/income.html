@@ -1,0 +1,1658 @@
+<!-- ═══════════════════════════════════════════════════════════
+   Atlas Financial Advisory — Income Tab
+   pages/income.html
+═══════════════════════════════════════════════════════════ -->
+
+<!-- ─── SUMMARY BAR ─────────────────────────────────────────── -->
+<div class="inc-summary-bar">
+  <div class="inc-summary-item">
+    <span class="inc-summary-label">Gross Annual Income</span>
+    <span class="inc-summary-value" id="bar-gross">$0</span>
+  </div>
+  <div class="inc-summary-divider" id="bar-cpf-divider-before"></div>
+  <div class="inc-summary-item" id="bar-cpf-item">
+    <span class="inc-summary-label">CPF Deductions</span>
+    <span class="inc-summary-value inc-summary-value--cpf" id="bar-cpf">$0</span>
+  </div>
+  <div class="inc-summary-divider" id="bar-cpf-divider-after"></div>
+  <div class="inc-summary-item">
+    <span class="inc-summary-label">Net Annual Income</span>
+    <span class="inc-summary-value" id="bar-net">$0</span>
+  </div>
+  <div class="inc-summary-divider"></div>
+  <div class="inc-summary-item">
+    <span class="inc-summary-label">Monthly Take-Home</span>
+    <span class="inc-summary-value" id="bar-monthly">$0</span>
+  </div>
+</div>
+
+<!-- ─── INCOME BREAKDOWN CHART ────────────────────────────── -->
+<div class="card inc-chart-card" id="inc-charts-row" style="display:none;">
+  <div class="card-section-label">Income Breakdown</div>
+  <div class="inc-chart-wrap" id="inc-chart-wrap"></div>
+</div>
+
+<!-- ─── PAGE HEADER ──────────────────────────────────────────── -->
+<div class="income-page-header">
+  <h1 class="income-heading">Income</h1>
+  <p class="income-sub">Employment, bonuses, and other income sources</p>
+</div>
+
+<!-- ═══ SECTION 1 — EMPLOYMENT INCOME ══════════════════════════ -->
+<div class="card income-card" id="card-employment">
+  <p class="card-section-label">Section 1 — Employment Income</p>
+
+  <!-- Employment Type -->
+  <div class="income-form-group" style="margin-bottom: 20px;">
+    <label class="income-label">Employment Type</label>
+    <div class="seg-toggle" id="emp-type-toggle" role="group" aria-label="Employment type">
+      <button class="seg-btn active" data-value="employed">Employed</button>
+      <button class="seg-btn" data-value="self-employed">Self-Employed</button>
+      <button class="seg-btn" data-value="freelance">Freelance</button>
+    </div>
+  </div>
+
+  <!-- Basic Monthly Salary -->
+  <div class="income-row">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label" for="basic-salary">Basic Salary / month</label>
+      <div class="input-prefix-wrap">
+        <span class="input-prefix">$</span>
+        <input type="text" inputmode="numeric" id="basic-salary" class="income-input income-input--right" placeholder="0" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Allowances -->
+  <div class="income-row">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label" for="fixed-allowances">Fixed Allowances / month</label>
+      <div class="input-prefix-wrap">
+        <span class="input-prefix">$</span>
+        <input type="text" inputmode="numeric" id="fixed-allowances" class="income-input income-input--right" placeholder="0" />
+      </div>
+      <span class="income-hint">Transport, meal, housing allowances etc.</span>
+    </div>
+  </div>
+
+  <!-- Gross Monthly Salary + Employee CPF + Net Monthly (all calculated) -->
+  <div class="income-row income-row--trio">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label">Gross Monthly Salary <span class="auto-badge">auto-calculated</span></label>
+      <div class="calc-display">
+        <span class="calc-prefix">$</span>
+        <span class="calc-value" id="gross-monthly">0</span>
+      </div>
+    </div>
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label">Employee CPF <span class="auto-badge">auto-calculated</span></label>
+      <button class="calc-display calc-display--link" type="button" id="btn-cpf-link"
+              onclick="var c=document.getElementById('card-cpf');
+                       var btn=document.getElementById('cpf-collapse-btn');
+                       var body=document.getElementById('cpf-collapse-body');
+                       c.scrollIntoView({behavior:'smooth',block:'start'});
+                       if(btn&&body&&!body.classList.contains('open')) btn.click();">
+        <span class="calc-prefix">$</span>
+        <span class="calc-value" id="gross-monthly-ee-cpf">0</span>
+      </button>
+    </div>
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label">Net Monthly Salary <span class="auto-badge">auto-calculated</span></label>
+      <div class="calc-display">
+        <span class="calc-prefix">$</span>
+        <span class="calc-value" id="gross-monthly-net">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Commission / Variable Pay -->
+  <div class="income-row income-row--with-freq">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label" for="commission">Commission / Variable Pay</label>
+      <div class="input-prefix-wrap">
+        <span class="input-prefix">$</span>
+        <input type="text" inputmode="numeric" id="commission" class="income-input income-input--right" placeholder="0" />
+      </div>
+    </div>
+    <div class="income-form-group income-form-group--freq">
+      <label class="income-label">Frequency</label>
+      <div class="select-wrapper">
+        <select id="commission-freq" class="income-select">
+          <option value="12">Monthly</option>
+          <option value="4">Quarterly</option>
+          <option value="2">Semi-Annually</option>
+          <option value="1">Annually</option>
+        </select>
+      </div>
+    </div>
+    <div class="income-form-group income-form-group--annualised">
+      <label class="income-label">Annualised</label>
+      <span class="annualised-value" id="commission-annual">—</span>
+    </div>
+  </div>
+
+  <!-- Director Fees -->
+  <div class="income-row income-row--with-freq" style="margin-bottom: 0;">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label" for="director-fees">Director Fees</label>
+      <div class="input-prefix-wrap">
+        <span class="input-prefix">$</span>
+        <input type="text" inputmode="numeric" id="director-fees" class="income-input income-input--right" placeholder="0" />
+      </div>
+    </div>
+    <div class="income-form-group income-form-group--freq">
+      <label class="income-label">Frequency</label>
+      <div class="select-wrapper">
+        <select id="director-fees-freq" class="income-select">
+          <option value="4">Quarterly</option>
+          <option value="2">Semi-Annually</option>
+          <option value="1">Annually</option>
+        </select>
+      </div>
+    </div>
+    <div class="income-form-group income-form-group--annualised">
+      <label class="income-label">Annualised</label>
+      <span class="annualised-value" id="director-fees-annual">—</span>
+    </div>
+  </div>
+
+</div><!-- /card-employment -->
+
+<!-- ═══ SECTION 2 — BONUS ════════════════════════════════════════ -->
+<div class="card income-card" id="card-bonus">
+  <p class="card-section-label">Section 2 — Bonus</p>
+
+  <!-- AWS Toggle -->
+  <div class="income-row income-row--align-center">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label">AWS (13th Month)</label>
+      <p class="income-hint" style="margin-top: 2px;">Annual Wage Supplement</p>
+    </div>
+    <div class="pill-toggle" id="aws-toggle" role="group" aria-label="AWS toggle">
+      <button class="pill-btn" data-value="no">No</button>
+      <button class="pill-btn active" data-value="yes">Yes</button>
+    </div>
+  </div>
+
+  <!-- AWS Amount (conditional) -->
+  <div class="income-row" id="aws-amount-row">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label">13th Month Amount <span class="auto-badge">auto-filled from Basic Salary</span></label>
+      <div class="calc-display calc-display--gold">
+        <span class="calc-prefix">$</span>
+        <span class="calc-value" id="aws-amount">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance Bonus -->
+  <div class="income-form-group" style="margin-bottom: 16px;">
+    <div class="inline-label-row">
+      <label class="income-label">Performance Bonus</label>
+      <div class="seg-toggle seg-toggle--sm" id="bonus-mode-toggle" role="group" aria-label="Bonus input mode">
+        <button class="seg-btn active" data-value="months">By Months</button>
+        <button class="seg-btn" data-value="amount">By Amount</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- By Months input -->
+  <div class="income-row" id="bonus-months-row">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label" for="bonus-months">Number of Months</label>
+      <div class="bonus-months-wrap">
+        <input type="number" id="bonus-months" class="income-input income-input--right bonus-months-input" placeholder="0.0" min="0" step="0.5" />
+        <span class="bonus-months-unit">× basic salary</span>
+      </div>
+      <span class="annualised-value" id="bonus-months-calc" style="margin-top: 6px; display: block; min-height: unset;">—</span>
+    </div>
+  </div>
+
+  <!-- By Amount input -->
+  <div class="income-row" id="bonus-amount-row" style="display: none;">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label" for="bonus-amount">Bonus Amount</label>
+      <div class="input-prefix-wrap">
+        <span class="input-prefix">$</span>
+        <input type="text" inputmode="numeric" id="bonus-amount" class="income-input income-input--right" placeholder="0" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Bonus (calculated) -->
+  <div class="income-row" style="margin-bottom: 0; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border);">
+    <div class="income-form-group income-form-group--grow">
+      <label class="income-label">Total Bonus <span class="auto-badge">AWS + Performance</span></label>
+      <div class="calc-display">
+        <span class="calc-prefix">$</span>
+        <span class="calc-value" id="total-bonus">0</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /card-bonus -->
+
+<!-- ═══ SECTION 3 — OTHER INCOME STREAMS ═══════════════════════ -->
+<div class="card income-card" id="card-other" style="margin-bottom: 0;">
+  <p class="card-section-label">Section 3 — Other Income Streams</p>
+
+  <div class="other-income-table">
+
+    <!-- Table header -->
+    <div class="other-income-header">
+      <span class="oih-col oih-label">Income Source</span>
+      <span class="oih-col oih-amount">Amount</span>
+      <span class="oih-col oih-freq">Frequency</span>
+      <span class="oih-col oih-annual">Annualised</span>
+      <span class="oih-col oih-action"></span>
+    </div>
+
+    <!-- Pre-filled rows -->
+    <div class="other-income-rows" id="other-income-rows">
+
+      <!-- Rental Income -->
+      <div class="other-income-row" data-id="rental">
+        <span class="oir-col oir-label">Rental Income</span>
+        <div class="oir-col oir-amount">
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="income-input income-input--right other-amount" data-id="rental" placeholder="0" />
+          </div>
+        </div>
+        <div class="oir-col oir-freq">
+          <div class="select-wrapper">
+            <select class="income-select other-freq" data-id="rental">
+              <option value="12">Monthly</option>
+              <option value="4">Quarterly</option>
+              <option value="2">Semi-Annually</option>
+              <option value="1">Annually</option>
+            </select>
+          </div>
+        </div>
+        <span class="oir-col oir-annual annualised-value" data-id="rental">—</span>
+        <span class="oir-col oir-action"></span>
+      </div>
+
+      <!-- CPF Life Payouts -->
+      <div class="other-income-row" data-id="cpflife">
+        <span class="oir-col oir-label">CPF Life Payouts</span>
+        <div class="oir-col oir-amount">
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">$</span>
+            <input type="text" inputmode="numeric" class="income-input income-input--right other-amount" data-id="cpflife" placeholder="0" />
+          </div>
+        </div>
+        <div class="oir-col oir-freq">
+          <div class="select-wrapper">
+            <select class="income-select other-freq" data-id="cpflife">
+              <option value="12">Monthly</option>
+              <option value="4">Quarterly</option>
+              <option value="2">Semi-Annually</option>
+              <option value="1">Annually</option>
+            </select>
+          </div>
+        </div>
+        <span class="oir-col oir-annual annualised-value" data-id="cpflife">—</span>
+        <span class="oir-col oir-action"></span>
+      </div>
+
+    </div><!-- /other-income-rows -->
+
+    <!-- Add row button -->
+    <div class="other-income-add-row">
+      <button class="btn-add-stream" id="btn-add-stream" type="button">
+        <span>+</span> Add Income Stream
+      </button>
+      <span class="add-stream-limit" id="add-stream-limit" style="display: none;">Maximum 6 additional streams reached</span>
+    </div>
+
+  </div><!-- /other-income-table -->
+
+</div><!-- /card-other -->
+
+<!-- ═══ SECTION 4 — CPF BREAKDOWN (COLLAPSIBLE) ══════════════════ -->
+<div class="card income-card cpf-collapsible-card" id="card-cpf" style="margin-top: 24px;">
+
+  <!-- Collapsible header -->
+  <button class="cpf-collapse-header" id="cpf-collapse-btn" type="button" aria-expanded="false" aria-controls="cpf-collapse-body">
+    <p class="card-section-label" style="margin:0;">Section 4 — CPF Contribution Breakdown</p>
+    <span class="cpf-chevron" id="cpf-chevron">▾</span>
+  </button>
+
+  <!-- Collapsible body -->
+  <div class="cpf-collapse-body" id="cpf-collapse-body">
+
+    <!-- ── Sub-section A: Monthly CPF Calculation ───────────── -->
+    <div class="cpf-subsection">
+      <h3 class="cpf-subsection-title">A. Monthly CPF Calculation</h3>
+
+      <!-- Age display (read-only, from Settings) -->
+      <div class="cpf-age-display-row">
+        <span class="cpf-calc-label">Age (from Settings)</span>
+        <div class="calc-display cpf-calc-display cpf-age-display">
+          <span class="calc-value" id="cpf-age-display">—</span>
+        </div>
+        <span class="cpf-age-hint" id="cpf-age-hint"></span>
+      </div>
+
+      <!-- Calculated fields -->
+      <div class="cpf-calc-rows">
+
+        <div class="cpf-calc-row">
+          <span class="cpf-calc-label">Ordinary Wage subject to CPF</span>
+          <div class="calc-display cpf-calc-display">
+            <span class="calc-prefix">$</span>
+            <span class="calc-value" id="cpf-ow-subject">0</span>
+          </div>
+        </div>
+
+        <div class="cpf-calc-row">
+          <span class="cpf-calc-label">Employee contribution rate</span>
+          <div class="calc-display cpf-calc-display">
+            <span class="calc-value" id="cpf-ee-rate-label">—</span>
+          </div>
+        </div>
+
+        <div class="cpf-calc-row">
+          <span class="cpf-calc-label">Employer contribution rate</span>
+          <div class="calc-display cpf-calc-display">
+            <span class="calc-value" id="cpf-er-rate-label">—</span>
+          </div>
+        </div>
+
+        <div class="cpf-calc-row">
+          <span class="cpf-calc-label">Employee CPF contribution (monthly)</span>
+          <div class="calc-display cpf-calc-display">
+            <span class="calc-prefix">$</span>
+            <span class="calc-value" id="cpf-ee-monthly">0</span>
+          </div>
+        </div>
+
+        <div class="cpf-calc-row">
+          <span class="cpf-calc-label">Employer CPF contribution (monthly)</span>
+          <div class="calc-display cpf-calc-display">
+            <span class="calc-prefix">$</span>
+            <span class="calc-value" id="cpf-er-monthly">0</span>
+          </div>
+        </div>
+
+        <div class="cpf-calc-row">
+          <span class="cpf-calc-label">Total CPF contribution (monthly)</span>
+          <div class="calc-display cpf-calc-display cpf-calc-display--total">
+            <span class="calc-prefix">$</span>
+            <span class="calc-value" id="cpf-total-monthly">0</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- OA / SA / MA account breakdown -->
+      <div class="cpf-account-grid" id="cpf-account-grid">
+        <div class="cpf-account-card">
+          <div class="cpf-account-name">OA</div>
+          <div class="cpf-account-sub">Ordinary Account</div>
+          <div class="cpf-account-monthly" id="cpf-oa-monthly">$0</div>
+          <div class="cpf-account-annual" id="cpf-oa-annual">$0 / yr</div>
+        </div>
+        <div class="cpf-account-card">
+          <div class="cpf-account-name" id="cpf-sara-label">SA</div>
+          <div class="cpf-account-sub" id="cpf-sara-sub">Special Account</div>
+          <div class="cpf-account-monthly" id="cpf-sara-monthly">$0</div>
+          <div class="cpf-account-annual" id="cpf-sara-annual">$0 / yr</div>
+        </div>
+        <div class="cpf-account-card">
+          <div class="cpf-account-name">MA</div>
+          <div class="cpf-account-sub">MediSave Account</div>
+          <div class="cpf-account-monthly" id="cpf-ma-monthly">$0</div>
+          <div class="cpf-account-annual" id="cpf-ma-annual">$0 / yr</div>
+        </div>
+      </div>
+
+    </div><!-- /subsection-A -->
+
+    <!-- ── Sub-section B: Annual Bonus CPF ────────────────── -->
+    <div class="cpf-subsection">
+      <h3 class="cpf-subsection-title">B. Annual Bonus CPF</h3>
+
+      <div class="cpf-calc-rows">
+
+        <div class="cpf-calc-row">
+          <span class="cpf-calc-label">Additional Wage subject to CPF</span>
+          <div class="calc-display cpf-calc-display">
+            <span class="calc-prefix">$</span>
+            <span class="calc-value" id="cpf-aw-subject">0</span>
+          </div>
+        </div>
+
+        <div class="cpf-calc-row">
+          <span class="cpf-calc-label">Employee CPF on bonus</span>
+          <div class="calc-display cpf-calc-display">
+            <span class="calc-prefix">$</span>
+            <span class="calc-value" id="cpf-ee-bonus">0</span>
+          </div>
+        </div>
+
+        <div class="cpf-calc-row">
+          <span class="cpf-calc-label">Employer CPF on bonus</span>
+          <div class="calc-display cpf-calc-display">
+            <span class="calc-prefix">$</span>
+            <span class="calc-value" id="cpf-er-bonus">0</span>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /subsection-B -->
+
+    <!-- ── Sub-section C: Rates Reference Tables ─────────── -->
+    <div class="cpf-subsection">
+      <h3 class="cpf-subsection-title">C. Rates Reference</h3>
+
+      <p class="cpf-table-title">Contribution Rates in Use (Effective 1 Jan 2026)</p>
+      <div class="cpf-table-wrap">
+        <table class="cpf-table" id="cpf-contrib-table">
+          <thead>
+            <tr>
+              <th>Age</th>
+              <th>Employer</th>
+              <th>Employee</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-age-key="55below">
+              <td>55 &amp; below</td><td>17%</td><td>20%</td><td>37%</td>
+            </tr>
+            <tr data-age-key="55to60">
+              <td>Above 55–60</td><td>16%</td><td>18%</td><td>34%</td>
+            </tr>
+            <tr data-age-key="60to65">
+              <td>Above 60–65</td><td>12.5%</td><td>12.5%</td><td>25%</td>
+            </tr>
+            <tr data-age-key="65to70">
+              <td>Above 65–70</td><td>9%</td><td>7.5%</td><td>16.5%</td>
+            </tr>
+            <tr data-age-key="above70">
+              <td>Above 70</td><td>7.5%</td><td>5%</td><td>12.5%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="cpf-table-title" style="margin-top: 20px;">Account Allocation Rates in Use (Effective 1 Jan 2026)</p>
+      <div class="cpf-table-wrap">
+        <table class="cpf-table" id="cpf-alloc-table">
+          <thead>
+            <tr>
+              <th>Age</th>
+              <th>OA</th>
+              <th>SA / RA</th>
+              <th>MA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-age-key="35below">
+              <td>35 &amp; below</td><td>0.6217</td><td>0.1621 (SA)</td><td>0.2162</td>
+            </tr>
+            <tr data-age-key="35to45">
+              <td>Above 35–45</td><td>0.5677</td><td>0.1891 (SA)</td><td>0.2432</td>
+            </tr>
+            <tr data-age-key="45to50">
+              <td>Above 45–50</td><td>0.5136</td><td>0.2162 (SA)</td><td>0.2702</td>
+            </tr>
+            <tr data-age-key="50to55">
+              <td>Above 50–55</td><td>0.4055</td><td>0.3108 (SA)</td><td>0.2837</td>
+            </tr>
+            <tr data-age-key="55to60">
+              <td>Above 55–60</td><td>0.3530</td><td>0.3382 (RA)</td><td>0.3088</td>
+            </tr>
+            <tr data-age-key="60to65">
+              <td>Above 60–65</td><td>0.1400</td><td>0.4400 (RA)</td><td>0.4200</td>
+            </tr>
+            <tr data-age-key="65to70">
+              <td>Above 65–70</td><td>0.0607</td><td>0.3030 (RA)</td><td>0.6363</td>
+            </tr>
+            <tr data-age-key="above70">
+              <td>Above 70</td><td>0.0800</td><td>0.0800 (RA)</td><td>0.8400</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cpf-alloc-note">Allocation is computed in order: MA first, then SA/RA, remainder to OA. For members aged 55 and above, SA is closed and contributions go to RA up to the Full Retirement Sum. If FRS is met, excess flows to OA.</p>
+    </div><!-- /subsection-C -->
+
+    <!-- ── Disclaimer box ──────────────────────────────────── -->
+    <div class="cpf-disclaimer">
+      <div class="cpf-disclaimer-body">
+        <span class="cpf-disclaimer-icon">ℹ️</span>
+        <div class="cpf-disclaimer-text">
+          <p>The CPF figures shown are indicative estimates based on published CPF contribution and allocation rates effective 1 January 2026 (OW ceiling: $8,000/month, Annual salary ceiling: $102,000). Actual contributions may differ based on your exact wage components, employment type, and residency status. Graduated rates apply for first and second year Singapore Permanent Residents. This tool does not constitute financial or CPF advice. Please consult the CPF Board or a qualified advisor for precise figures.</p>
+          <p class="cpf-disclaimer-source">Contribution rates: CPF Board, cpf.gov.sg/employer. Allocation rates: CPF Allocation Rates from 1 January 2026 (CPF Board official document).</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /cpf-collapse-body -->
+
+</div><!-- /card-cpf -->
+
+<!-- ─── CLEAR ALL ──────────────────────────────────────────────── -->
+<div class="page-clear-bar">
+  <button class="page-clear-btn" id="btn-clear-income" type="button">Clear All Inputs</button>
+</div>
+
+<!-- ─── INCOME PAGE STYLES ─────────────────────────────────────── -->
+<style>
+
+/* ── Summary Bar ─────────────────────────────────────────────── */
+.inc-summary-bar {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 20px 36px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.inc-summary-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+}
+
+.inc-summary-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(232, 230, 224, 0.60);
+}
+
+.inc-summary-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--gold);
+  line-height: 1.1;
+}
+
+.inc-summary-value--cpf {
+  color: #e07070;
+}
+
+.inc-summary-value--placeholder {
+  color: rgba(232, 230, 224, 0.35);
+}
+
+.inc-summary-divider {
+  width: 1px;
+  height: 44px;
+  background: rgba(201, 168, 76, 0.25);
+  flex-shrink: 0;
+  margin: 0 8px;
+}
+
+/* ── Income Chart Card ───────────────────────────────────────── */
+.inc-chart-card {
+  margin-bottom: 20px;
+  padding: 28px 32px 24px;
+}
+
+.inc-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.inc-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.inc-bar-label {
+  width: 170px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.inc-bar-track {
+  flex: 1;
+  height: 26px;
+  background: var(--bg-page);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.inc-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.inc-bar-amount {
+  width: 90px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.inc-bar-pct {
+  width: 44px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Bar fill colours */
+.inc-bar-fill.seg--base       { background: linear-gradient(90deg, #b8922e, #c9a84c); }
+.inc-bar-fill.seg--allowance  { background: linear-gradient(90deg, #c9a84c, #dfc070); }
+.inc-bar-fill.seg--commission { background: linear-gradient(90deg, #4a87a8, #7ba7bc); }
+.inc-bar-fill.seg--director   { background: linear-gradient(90deg, #3a6f90, #5b8fa8); }
+.inc-bar-fill.seg--bonus      { background: linear-gradient(90deg, #8a6030, #a07840); }
+.inc-bar-fill.seg--other      { background: linear-gradient(90deg, #5a8060, #7a9e7e); }
+.inc-bar-fill.seg--cpf        { background: linear-gradient(90deg, #c04040, #e07070); }
+
+/* Dot placeholder (kept for any legacy reference) */
+.legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-item--cpf .legend-item-label {
+  color: rgba(224, 112, 112, 0.75);
+}
+
+/* ── Page Header ─────────────────────────────────────────────── */
+.income-page-header {
+  margin-bottom: 28px;
+}
+
+.income-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 44px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.income-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ── Trio row (Gross Monthly / CPF / Net Monthly) ────────────── */
+.income-row--trio {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.income-row--trio .income-form-group--grow {
+  flex: 1;
+  min-width: 150px;
+}
+
+/* Clickable calc-display button */
+.calc-display--link {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  width: 100%;
+  text-align: left;
+}
+.calc-display--link:hover {
+  opacity: 0.75;
+}
+.calc-display--link::after {
+  content: '↓ View breakdown';
+  display: block;
+  font-size: 10px;
+  color: rgba(201, 168, 76, 0.60);
+  letter-spacing: 0.05em;
+  margin-top: 3px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Cards ───────────────────────────────────────────────────── */
+.income-card {
+  margin-bottom: 24px;
+}
+
+/* ── Form groups & rows ──────────────────────────────────────── */
+.income-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.income-form-group--grow {
+  flex: 1;
+}
+
+.income-form-group--freq {
+  width: 148px;
+  flex-shrink: 0;
+}
+
+.income-form-group--annualised {
+  width: 120px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.income-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.income-row--with-freq {
+  align-items: flex-start;
+}
+
+.income-row--align-center {
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* ── Labels ──────────────────────────────────────────────────── */
+.income-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.income-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.70;
+}
+
+/* ── Inputs ──────────────────────────────────────────────────── */
+.income-input {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  width: 100%;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.income-input--right {
+  text-align: right;
+  padding-left: 32px;
+}
+
+/* ── Bonus months — input + inline suffix inside one box ─────── */
+.bonus-months-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.bonus-months-wrap:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
+}
+
+.bonus-months-input {
+  width: 80px;
+  flex-shrink: 0;
+  text-align: right;
+  padding: 10px 8px 10px 10px;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  outline: none;
+  box-shadow: none !important;
+}
+
+.bonus-months-unit {
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.70;
+  white-space: nowrap;
+  padding: 0 12px 0 4px;
+  user-select: none;
+}
+
+.income-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
+}
+
+.income-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.income-select {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 30px 10px 12px;
+  width: 100%;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.income-select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
+}
+
+[data-theme="dark"] .income-select {
+  color-scheme: dark;
+}
+
+/* ── Input prefix / suffix wrapper ──────────────────────────── */
+.input-prefix-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-prefix {
+  position: absolute;
+  left: 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.input-suffix {
+  position: absolute;
+  right: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.65;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ── Calc display (read-only) ────────────────────────────────── */
+.calc-display {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(10, 22, 40, 0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  min-height: 42px;
+}
+
+[data-theme="dark"] .calc-display {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.calc-display--gold .calc-value {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.calc-prefix {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.calc-value {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* ── Auto badge ──────────────────────────────────────────────── */
+.auto-badge {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--gold-dark);
+  background: rgba(201, 168, 76, 0.09);
+  border: 1px solid rgba(201, 168, 76, 0.22);
+  border-radius: 4px;
+  padding: 1px 6px;
+  line-height: 1.5;
+}
+
+/* ── Annualised value (faint) ────────────────────────────────── */
+.annualised-value {
+  font-size: 13px;
+  color: var(--text-muted);
+  opacity: 0.70;
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+}
+
+/* ── Segmented toggles ───────────────────────────────────────── */
+.seg-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.seg-toggle--sm .seg-btn {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.seg-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+  white-space: nowrap;
+}
+
+.seg-btn:last-child {
+  border-right: none;
+}
+
+.seg-btn.active {
+  background: var(--navy);
+  color: var(--gold);
+}
+
+.seg-btn:not(.active):hover {
+  background: rgba(10, 22, 40, 0.06);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .seg-btn:not(.active):hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ── Pill toggle ─────────────────────────────────────────────── */
+.pill-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  overflow: hidden;
+  background: var(--bg-page);
+  flex-shrink: 0;
+}
+
+.pill-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  padding: 7px 18px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+  border-radius: 100px;
+}
+
+.pill-btn.active {
+  background: var(--navy);
+  color: var(--gold);
+}
+
+.pill-btn:not(.active):hover {
+  background: rgba(10, 22, 40, 0.06);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .pill-btn:not(.active):hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ── CPF note ────────────────────────────────────────────────── */
+.cpf-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--gold-dark);
+  background: rgba(201, 168, 76, 0.08);
+  border: 1px solid rgba(201, 168, 76, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-top: 4px;
+}
+
+.cpf-note-icon {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* ── Inline label row ────────────────────────────────────────── */
+.inline-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ── Other income table ──────────────────────────────────────── */
+.other-income-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.other-income-header {
+  display: grid;
+  grid-template-columns: 1fr 160px 148px 110px 36px;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.oih-col {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.oih-amount, .oih-annual { text-align: right; }
+
+.other-income-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.other-income-row {
+  display: grid;
+  grid-template-columns: 1fr 160px 148px 110px 36px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.other-income-row:last-child {
+  border-bottom: none;
+}
+
+.oir-col { }
+
+.oir-label {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.oir-label-input {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  width: 100%;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.oir-label-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
+}
+
+.oir-label-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.oir-amount .income-input--right {
+  font-size: 14px;
+  padding-left: 28px;
+}
+
+.oir-freq .income-select {
+  font-size: 13px;
+}
+
+.oir-annual {
+  text-align: right;
+  font-size: 12px;
+  min-height: unset;
+  display: block;
+}
+
+.oir-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-remove-stream {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+  flex-shrink: 0;
+}
+
+.btn-remove-stream:hover {
+  background: rgba(180, 40, 40, 0.08);
+  border-color: rgba(180, 40, 40, 0.30);
+  color: #b42828;
+}
+
+/* ── Add stream button ───────────────────────────────────────── */
+.other-income-add-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 14px;
+}
+
+.btn-add-stream {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gold-dark);
+  background: rgba(201, 168, 76, 0.07);
+  border: 1px dashed rgba(201, 168, 76, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 8px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.btn-add-stream:hover:not(:disabled) {
+  background: rgba(201, 168, 76, 0.13);
+  border-color: rgba(201, 168, 76, 0.55);
+  color: var(--gold);
+}
+
+.btn-add-stream:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.add-stream-limit {
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.70;
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .inc-summary-bar {
+    padding: 16px 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .inc-summary-divider {
+    display: none;
+  }
+
+  .inc-bar-label {
+    width: 100px;
+    font-size: 11px;
+  }
+
+  .inc-bar-amount {
+    width: 70px;
+    font-size: 12px;
+  }
+
+  .income-page-header {
+    padding-top: 0;
+  }
+
+  .income-row--with-freq {
+    flex-direction: column;
+  }
+
+  .income-form-group--freq,
+  .income-form-group--annualised {
+    width: 100%;
+  }
+
+  .income-form-group--annualised {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-height: unset;
+  }
+
+  .income-form-group--annualised .annualised-value {
+    min-height: unset;
+  }
+
+  .other-income-header {
+    display: none;
+  }
+
+  .other-income-row {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 8px;
+    padding: 12px 0;
+  }
+
+  .oir-col.oir-label  { grid-column: 1 / -1; }
+  .oir-col.oir-amount { grid-column: 1; }
+  .oir-col.oir-freq   { grid-column: 2; }
+  .oir-col.oir-annual { grid-column: 1; text-align: left; }
+  .oir-col.oir-action { grid-column: 2; justify-content: flex-end; }
+
+  .income-row--align-center {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .seg-toggle {
+    display: flex;
+    width: 100%;
+  }
+  .seg-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .summary-value {
+    font-size: 14px;
+  }
+
+  .bonus-months-input {
+    width: 70px;
+  }
+}
+
+/* ── Section 4 — CPF Collapsible ────────────────────────────── */
+.cpf-collapsible-card {
+  overflow: hidden;
+}
+
+.cpf-collapse-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  gap: 12px;
+}
+
+.cpf-collapse-header:hover .cpf-chevron {
+  color: var(--gold);
+}
+
+.cpf-chevron {
+  font-size: 18px;
+  color: var(--text-muted);
+  transition: transform 0.28s ease, color var(--transition);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.cpf-chevron.open {
+  transform: rotate(180deg);
+  color: var(--gold);
+}
+
+.cpf-collapse-body {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.38s ease, opacity 0.28s ease;
+}
+
+.cpf-collapse-body.open {
+  max-height: 4000px;
+  opacity: 1;
+}
+
+/* ── Subsection layout ──────────────────────────────────────── */
+.cpf-subsection {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.cpf-subsection-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: 16px;
+}
+
+.cpf-table-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+/* ── CPF Reference Tables ───────────────────────────────────── */
+.cpf-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cpf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 300px;
+}
+
+.cpf-table thead tr {
+  background: rgba(10, 22, 40, 0.04);
+}
+
+[data-theme="dark"] .cpf-table thead tr {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cpf-table th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.cpf-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(229, 224, 213, 0.5);
+  color: var(--text-primary);
+}
+
+.cpf-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cpf-table tbody tr:hover td {
+  background: rgba(10, 22, 40, 0.02);
+}
+
+[data-theme="dark"] .cpf-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* highlighted row */
+.cpf-table tbody tr.cpf-row-active td {
+  background: rgba(201, 168, 76, 0.12);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.cpf-table tbody tr.cpf-row-active td:first-child {
+  border-left: 3px solid var(--gold);
+  padding-left: 9px;
+}
+
+.cpf-alloc-note {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 10px;
+  line-height: 1.55;
+  font-style: italic;
+}
+
+/* ── Age display row ────────────────────────────────────────── */
+.cpf-age-display-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.cpf-age-display {
+  width: 100px;
+  flex-shrink: 0;
+}
+
+.cpf-age-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.70;
+  font-style: italic;
+}
+
+/* ── Monthly CPF calc rows ──────────────────────────────────── */
+.cpf-calc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cpf-calc-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cpf-calc-label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.cpf-calc-display {
+  width: 200px;
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 8px 14px;
+}
+
+.cpf-calc-display--total {
+  border-color: var(--gold);
+  background: rgba(201, 168, 76, 0.06);
+}
+
+.cpf-calc-display--total .calc-value {
+  color: var(--gold-dark);
+  font-weight: 600;
+}
+
+/* ── Account breakdown grid ─────────────────────────────────── */
+.cpf-account-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.cpf-account-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cpf-account-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--gold-dark);
+  letter-spacing: 0.02em;
+}
+
+.cpf-account-sub {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.cpf-account-monthly {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.cpf-account-annual {
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+/* ── Disclaimer box ─────────────────────────────────────────── */
+.cpf-disclaimer {
+  margin-top: 28px;
+  background: rgba(201, 168, 76, 0.07);
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+}
+
+.cpf-disclaimer-body {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.cpf-disclaimer-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.cpf-disclaimer-text p {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.cpf-disclaimer-source {
+  margin-top: 8px;
+  font-size: 11px !important;
+  opacity: 0.75;
+}
+
+/* ── CPF responsive ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .cpf-calc-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .cpf-calc-display {
+    width: 100%;
+  }
+
+  .cpf-account-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Clear All bar ───────────────────────────────────────────── */
+.page-clear-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 28px 0 8px;
+}
+
+.page-clear-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.page-clear-btn:hover {
+  color: #c0392b;
+  border-color: rgba(192, 57, 43, 0.45);
+  background: rgba(192, 57, 43, 0.06);
+}
+
+</style>
